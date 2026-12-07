@@ -9,5 +9,8 @@ class Fabricante(db.Model):
 
     modelos = db.relationship("ModeloEquipamento", back_populates="fabricante")
 
+    def to_dict(self):
+        return {"id": self.id, "nome": self.nome}
+
     def __repr__(self):
         return f"<Fabricante {self.nome}>"

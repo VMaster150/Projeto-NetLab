@@ -1,4 +1,5 @@
 from flask import *
+from flask_login import login_required
 
 from config import db
 from models.conexao import Conexao
@@ -11,6 +12,12 @@ from models.modelo_equipamento import ModeloEquipamento
 
 
 bp_conexoes = Blueprint("conexoes", __name__)
+
+
+@bp_conexoes.before_request
+@login_required
+def exigir_autenticacao():
+    pass
 
 @bp_conexoes.route("/conexoes", methods=["GET", "POST"])
 def conexoes():

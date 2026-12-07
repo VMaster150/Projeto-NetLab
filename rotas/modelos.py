@@ -7,6 +7,7 @@ from flask import (
     flash,
     current_app
 )
+from flask_login import login_required
 
 from config import db
 from models.fabricante import Fabricante
@@ -18,6 +19,12 @@ from models.interface_equipamento import InterfaceEquipamento
 
 
 bp_modelos = Blueprint("modelos", __name__)
+
+
+@bp_modelos.before_request
+@login_required
+def exigir_autenticacao():
+    pass
 
 
 def _validar_dados_modelo(modelo_id=None):

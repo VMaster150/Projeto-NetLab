@@ -1,127 +1,59 @@
-from flask import (
-    Blueprint,
-    render_template,
-    request,
-    redirect,
-    url_for,
-    flash,
-    current_app
-)
+from flask import Blueprint, jsonify, request
+from flask_login import login_required
 
-from config import db
-from models.fabricante import Fabricante
-
+from services import fabricante_service
 
 bp_fabricantes = Blueprint("fabricantes", __name__)
 
 
-@bp_fabricantes.route("/fabricantes", methods=["GET", "POST"])
-def fabricantes():
-
-    if request.method == "POST":
-
-        nome = request.form.get("nome", "").strip()
-
-        if not nome:
-            flash("O nome do fabricante é obrigatório.", "erro")
-            return redirect(url_for("fabricantes.fabricantes"))
-
-        if Fabricante.query.filter_by(nome=nome).first():
-            flash("Já existe um fabricante com esse nome.", "erro")
-            return redirect(url_for("fabricantes.fabricantes"))
-
-        novo_fabricante = Fabricante(nome=nome)
-
-        try:
-            db.session.add(novo_fabricante)
-            db.session.commit()
-            flash("Fabricante cadastrado com sucesso!", "sucesso")
-        except Exception:
-            db.session.rollback()
-            current_app.logger.exception("Erro ao cadastrar fabricante")
-            flash("Não foi possível cadastrar o fabricante.", "erro")
-
-        return redirect(url_for("fabricantes.fabricantes"))
-
-    fabricantes_cadastrados = (
-        Fabricante.query
-        .order_by(Fabricante.nome)
-        .all()
-    )
-
-    return render_template(
-        "fabricantes.html",
-        fabricantes=fabricantes_cadastrados
-    )
+@bp_fabricantes.before_request
+@login_required
+def exigir_autenticacao():
+    pass
 
 
-@bp_fabricantes.route(
-    "/fabricantes/<int:id>/editar",
-    methods=["GET", "POST"]
-)
-def editar_fabricante(id):
+@bp_fabricantes.get("/fabricantes")
+def listar_fabricantes():
+    fabricantes = fabricante_service.listar()
 
-    fabricante = db.session.get(Fabricante, id)
-
-    if fabricante is None:
-        flash("Fabricante não encontrado.", "erro")
-        return redirect(url_for("fabricantes.fabricantes"))
-
-    if request.method == "POST":
-
-        nome = request.form.get("nome", "").strip()
-
-        if not nome:
-            flash("O nome do fabricante é obrigatório.", "erro")
-        elif Fabricante.query.filter(
-            Fabricante.nome == nome,
-            Fabricante.id != id
-        ).first():
-            flash("Já existe outro fabricante com esse nome.", "erro")
-        else:
-            try:
-                fabricante.nome = nome
-                db.session.commit()
-                flash("Fabricante atualizado com sucesso!", "sucesso")
-                return redirect(url_for("fabricantes.fabricantes"))
-            except Exception:
-                db.session.rollback()
-                current_app.logger.exception("Erro ao editar fabricante")
-                flash("Não foi possível atualizar o fabricante.", "erro")
-
-    return render_template(
-        "editar_fabricante.html",
-        fabricante=fabricante
-    )
+    return jsonify({
+        "fabricantes": [fabricante.to_dict() for fabricante in fabricantes]
+    })
 
 
-@bp_fabricantes.route(
-    "/fabricantes/<int:id>/excluir",
-    methods=["POST"]
-)
+@bp_fabricantes.get("/fabricantes/<int:id>")
+def detalhar_fabricante(id):
+    fabricante = fabricante_service.buscar(id)
+
+    return jsonify({"fabricante": fabricante.to_dict()})
+
+
+@bp_fabricantes.post("/fabricantes")
+def criar_fabricante():
+    dados = request.get_json(silent=True) or {}
+
+    fabricante = fabricante_service.criar(dados.get("nome"))
+
+    return jsonify({
+        "mensagem": "Fabricante cadastrado com sucesso.",
+        "fabricante": fabricante.to_dict()
+    }), 201
+
+
+@bp_fabricantes.put("/fabricantes/<int:id>")
+def atualizar_fabricante(id):
+    dados = request.get_json(silent=True) or {}
+
+    fabricante = fabricante_service.atualizar(id, dados.get("nome"))
+
+    return jsonify({
+        "mensagem": "Fabricante atualizado com sucesso.",
+        "fabricante": fabricante.to_dict()
+    })
+
+
+@bp_fabricantes.delete("/fabricantes/<int:id>")
 def excluir_fabricante(id):
+    fabricante_service.excluir(id)
 
-    fabricante = db.session.get(Fabricante, id)
-
-    if fabricante is None:
-        flash("Fabricante não encontrado.", "erro")
-        return redirect(url_for("fabricantes.fabricantes"))
-
-    if fabricante.modelos:
-        flash(
-            "Não é possível excluir: existem modelos vinculados "
-            "a este fabricante.",
-            "erro"
-        )
-        return redirect(url_for("fabricantes.fabricantes"))
-
-    try:
-        db.session.delete(fabricante)
-        db.session.commit()
-        flash("Fabricante excluído com sucesso!", "sucesso")
-    except Exception:
-        db.session.rollback()
-        current_app.logger.exception("Erro ao excluir fabricante")
-        flash("Não foi possível excluir o fabricante.", "erro")
-
-    return redirect(url_for("fabricantes.fabricantes"))
+    return jsonify({"mensagem": "Fabricante excluído com sucesso."})

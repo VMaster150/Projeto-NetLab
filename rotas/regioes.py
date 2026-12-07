@@ -1,9 +1,16 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
+from flask_login import login_required
 from config import db
 from models.equipamento import Equipamento
 from models.regiao import Regiao
 
 bp_regioes = Blueprint("regioes", __name__)
+
+
+@bp_regioes.before_request
+@login_required
+def exigir_autenticacao():
+    pass
 
 
 

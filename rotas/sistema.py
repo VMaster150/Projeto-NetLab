@@ -1,10 +1,16 @@
 from flask import *
-
+from flask_login import login_required
 
 
 from config import db
 
 bp_sistema = Blueprint("sistema", __name__)
+
+
+@bp_sistema.before_request
+@login_required
+def exigir_autenticacao():
+    pass
 
 @bp_sistema.route("/")
 def index():

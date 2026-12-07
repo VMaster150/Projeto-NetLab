@@ -1,52 +1,32 @@
-from flask import *
+from flask import Blueprint, jsonify, request
+from flask_login import current_user, login_required, login_user, logout_user
 
-from config import db
+from services.usuario_service import autenticar
 
 bp_login = Blueprint("login", __name__)
 
 
-USUARIO_PADRAO = "admin"
-SENHA_PADRAO = "netlab"
-
-def exigir_login():
-    if request.endpoint in ("login.login", "login.logout", "static"):
-        return None
-
-    if not session.get("usuario"):
-        return redirect(url_for("login.login", next=request.path))
-
-
-@bp_login.route("/login", methods=["GET", "POST"])
+@bp_login.post("/login")
 def login():
-    if session.get("usuario"):
-        return redirect(url_for("sistema.index"))
+    dados = request.get_json(silent=True) or request.form
 
-    erro = None
+    usuario = autenticar(dados.get("usuario"), dados.get("senha"))
+    login_user(usuario, remember=True)
 
-    if request.method == "POST":
-        usuario = request.form.get("usuario", "").strip()
-        senha = request.form.get("senha", "")
-
-        if usuario == USUARIO_PADRAO and senha == SENHA_PADRAO:
-            session["usuario"] = usuario
-
-            destino = (
-                request.form.get("next")
-                or request.args.get("next")
-                or url_for("sistema.index")
-            )
-
-            if not destino.startswith("/") or destino.startswith("//"):
-                destino = url_for("sistema.index")
-
-            return redirect(destino)
-
-        erro = "Usuário ou senha inválidos."
-
-    return render_template("login.html", erro=erro)
+    return jsonify({
+        "mensagem": "Login realizado com sucesso.",
+        "usuario": usuario.to_dict()
+    })
 
 
-@bp_login.route("/logout")
+@bp_login.post("/logout")
+@login_required
 def logout():
-    session.clear()
-    return redirect(url_for("login.login"))
+    logout_user()
+    return jsonify({"mensagem": "Sessão encerrada."})
+
+
+@bp_login.get("/me")
+@login_required
+def me():
+    return jsonify({"usuario": current_user.to_dict()})
