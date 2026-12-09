@@ -15,5 +15,16 @@ class InterfaceEquipamento(db.Model):
     equipamento = db.relationship("Equipamento")
     interface_modelo = db.relationship("InterfaceModelo")
 
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "equipamento_id": self.equipamento_id,
+            "interface_modelo_id": self.interface_modelo_id,
+            "nome": self.nome,
+            "tipo": self.tipo,
+            "habilitada": self.habilitada,
+        }
+
     def __repr__(self):
         return f"<InterfaceEquipamento {self.nome}>"

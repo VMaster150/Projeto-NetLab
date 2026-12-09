@@ -42,3 +42,13 @@ def corpo_json():
         raise ValidacaoError("Envie um corpo JSON válido.")
 
     return dados
+
+
+def inteiro_opcional(valor):
+    if valor in (None, ""):
+        return None
+
+    try:
+        return int(valor)
+    except (TypeError, ValueError):
+        raise ValidacaoError("Valor numérico inválido.")

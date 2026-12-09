@@ -16,5 +16,20 @@ class Equipamento(db.Model):
     fabricante = db.relationship("Fabricante")
     modelo = db.relationship("ModeloEquipamento")
 
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "nome": self.nome,
+            "tipo": self.tipo,
+            "regiao_id": self.regiao_id,
+            "regiao_nome": self.regiao.nome if self.regiao else None,
+            "fabricante_id": self.fabricante_id,
+            "fabricante_nome": (
+                self.fabricante.nome if self.fabricante else None
+            ),
+            "modelo_id": self.modelo_id,
+            "modelo_nome": self.modelo.modelo if self.modelo else None,
+        }
     def __repr__(self):
         return f"<Equipamento {self.nome}>"
