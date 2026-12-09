@@ -13,5 +13,13 @@ class PortaAlimentacaoModelo(db.Model):
     modelo = db.relationship("ModeloEquipamento",back_populates="portas_alimentacao")
 
 
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "modelo_id": self.modelo_id,
+            "nome": self.nome,
+            "tipo": self.tipo,
+            "descricao": self.descricao,
+        }   
     def __repr__(self):
         return f"<PortaAlimentacaoModelo {self.nome}>"

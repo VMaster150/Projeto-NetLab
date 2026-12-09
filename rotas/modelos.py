@@ -1,24 +1,19 @@
-from flask import (
-    Blueprint,
-    render_template,
-    request,
-    redirect,
-    url_for,
-    flash,
-    current_app
-)
+from flask import Blueprint, jsonify, request
 from flask_login import login_required
 
-from config import db
-from models.fabricante import Fabricante
-from models.modelo_equipamento import ModeloEquipamento
-from models.interface_modelo import InterfaceModelo
-from models.porta_alimentacao_modelo import PortaAlimentacaoModelo
-from models.equipamento import Equipamento
-from models.interface_equipamento import InterfaceEquipamento
+from rotas.utils import (
+    corpo_json,
+    inteiro_opcional,
+    paginacao_da_requisicao,
+    resposta_lista,
+)
+from services import (
+    interface_modelo_service,
+    modelo_service,
+    porta_alimentacao_service,
+)
 
-
-bp_modelos = Blueprint("modelos", __name__)
+bp_modelos = Blueprint("modelos", __name__, url_prefix="/api")
 
 
 @bp_modelos.before_request
@@ -27,596 +22,189 @@ def exigir_autenticacao():
     pass
 
 
-def _validar_dados_modelo(modelo_id=None):
+@bp_modelos.get("/modelos")
+def listar_modelos():
+    pagina, por_pagina = paginacao_da_requisicao()
 
-    fabricante_id = request.form.get("fabricante_id", type=int)
-    nome_modelo = request.form.get("modelo", "").strip()
-    fluxo_ar = request.form.get("fluxo_ar", "").strip()
-    unidade_peso = request.form.get("unidade_peso", "").strip()
-
-    altura_bruta = request.form.get("altura_u", "").strip()
-    peso_bruto = request.form.get("peso", "").strip()
-
-    erros = []
-
-    altura_u = 0.0
-
-    if altura_bruta:
-        try:
-            altura_u = float(altura_bruta.replace(",", "."))
-        except ValueError:
-            erros.append("A altura em U deve ser um número.")
-        else:
-            if altura_u < 0:
-                erros.append("A altura em U não pode ser negativa.")
-
-    peso = None
-
-    if peso_bruto:
-        try:
-            peso = float(peso_bruto.replace(",", "."))
-        except ValueError:
-            erros.append("O peso deve ser um número.")
-        else:
-            if peso < 0:
-                erros.append("O peso não pode ser negativo.")
-
-    if not fabricante_id:
-        erros.append("Selecione um fabricante.")
-    elif db.session.get(Fabricante, fabricante_id) is None:
-        erros.append("O fabricante selecionado não existe.")
-
-    if not nome_modelo:
-        erros.append("Informe o nome do modelo.")
-
-    if nome_modelo:
-        consulta_modelo = ModeloEquipamento.query.filter_by(
-            modelo=nome_modelo
-        )
-
-        if modelo_id is not None:
-            consulta_modelo = consulta_modelo.filter(
-                ModeloEquipamento.id != modelo_id
-            )
-
-        if consulta_modelo.first():
-            erros.append("Já existe um modelo com esse nome.")
-
-    dados = {
-        "fabricante_id": fabricante_id,
-        "modelo": nome_modelo,
-        "altura_u": altura_u,
-        "profundidade_completa": (
-            "profundidade_completa" in request.form
-        ),
-        "fluxo_ar": fluxo_ar or None,
-        "peso": peso,
-        "unidade_peso": unidade_peso or None
-    }
-
-    return dados, erros
-
-
-
-@bp_modelos.route("/modelos", methods=["GET", "POST"])
-def modelos():
-
-    if request.method == "POST":
-
-        dados, erros = _validar_dados_modelo()
-
-        if erros:
-            for erro in erros:
-                flash(erro, "erro")
-            return redirect(url_for("modelos.modelos"))
-
-        novo_modelo = ModeloEquipamento(**dados)
-
-        try:
-            db.session.add(novo_modelo)
-            db.session.commit()
-            flash("Modelo cadastrado com sucesso!", "sucesso")
-        except Exception:
-            db.session.rollback()
-            current_app.logger.exception("Erro ao cadastrar modelo")
-            flash("Não foi possível cadastrar o modelo.", "erro")
-
-        return redirect(url_for("modelos.modelos"))
-
-    filtro_fabricante_id = request.args.get("fabricante_id", type=int)
-    pagina = request.args.get("page", 1, type=int)
-
-    consulta = ModeloEquipamento.query
-
-    if filtro_fabricante_id is not None:
-        consulta = consulta.filter_by(fabricante_id=filtro_fabricante_id)
-
-    modelos_paginados = (
-        consulta
-        .join(Fabricante)
-        .order_by(Fabricante.nome, ModeloEquipamento.modelo)
-        .paginate(page=pagina, per_page=25, error_out=False)
+    paginacao = modelo_service.listar(
+        pagina,
+        por_pagina,
+        request.args.get("busca"),
+        inteiro_opcional(request.args.get("fabricante_id")),
     )
 
-    fabricantes = (
-        Fabricante.query
-        .order_by(Fabricante.nome)
-        .all()
+    return jsonify(resposta_lista(paginacao))
+
+
+@bp_modelos.get("/modelos/<int:id>")
+def detalhar_modelo(id):
+    modelo = modelo_service.buscar(id)
+
+    return jsonify({
+        "item": modelo.to_dict(),
+        "contagens": modelo_service.contagens(id),
+    })
+
+
+@bp_modelos.post("/modelos")
+def criar_modelo():
+    dados = corpo_json()
+
+    modelo = modelo_service.criar(
+        dados.get("fabricante_id"),
+        dados.get("modelo"),
+        dados.get("altura_u"),
+        dados.get("profundidade_completa"),
+        dados.get("fluxo_ar"),
+        dados.get("peso"),
+        dados.get("unidade_peso"),
     )
 
-    return render_template(
-        "modelos.html",
-        modelos=modelos_paginados,
-        fabricantes=fabricantes,
-        filtro_fabricante_id=filtro_fabricante_id
+    return jsonify({
+        "mensagem": "Modelo cadastrado com sucesso.",
+        "item": modelo.to_dict(),
+    }), 201
+
+
+@bp_modelos.put("/modelos/<int:id>")
+def atualizar_modelo(id):
+    dados = corpo_json()
+
+    modelo = modelo_service.atualizar(
+        id,
+        dados.get("fabricante_id"),
+        dados.get("modelo"),
+        dados.get("altura_u"),
+        dados.get("profundidade_completa"),
+        dados.get("fluxo_ar"),
+        dados.get("peso"),
+        dados.get("unidade_peso"),
     )
 
-
-@bp_modelos.route(
-    "/modelos/<int:id>/editar",
-    methods=["GET", "POST"]
-)
-def editar_modelo(id):
-
-    modelo = db.session.get(ModeloEquipamento, id)
-
-    if modelo is None:
-        flash("Modelo não encontrado.", "erro")
-        return redirect(url_for("modelos.modelos"))
-
-    if request.method == "POST":
-
-        dados, erros = _validar_dados_modelo(modelo_id=modelo.id)
-
-        if erros:
-            for erro in erros:
-                flash(erro, "erro")
-            return redirect(url_for("modelos.editar_modelo", id=modelo.id))
-
-        try:
-            for campo, valor in dados.items():
-                setattr(modelo, campo, valor)
-
-            db.session.commit()
-            flash("Modelo atualizado com sucesso!", "sucesso")
-            return redirect(url_for("modelos.modelos"))
-        except Exception:
-            db.session.rollback()
-            current_app.logger.exception("Erro ao editar modelo")
-            flash("Não foi possível atualizar o modelo.", "erro")
-
-    fabricantes = (
-        Fabricante.query
-        .order_by(Fabricante.nome)
-        .all()
-    )
-
-    return render_template(
-        "editar_modelo.html",
-        modelo=modelo,
-        fabricantes=fabricantes
-    )
+    return jsonify({
+        "mensagem": "Modelo atualizado com sucesso.",
+        "item": modelo.to_dict(),
+    })
 
 
-@bp_modelos.route(
-    "/modelos/<int:id>/excluir",
-    methods=["POST"]
-)
+@bp_modelos.delete("/modelos/<int:id>")
 def excluir_modelo(id):
+    modelo_service.excluir(id)
 
-    modelo = db.session.get(ModeloEquipamento, id)
-
-    if modelo is None:
-        flash("Modelo não encontrado.", "erro")
-        return redirect(url_for("modelos.modelos"))
-
-    if Equipamento.query.filter_by(modelo_id=modelo.id).first():
-        flash(
-            "Não é possível excluir: existem equipamentos com este modelo.",
-            "erro"
-        )
-        return redirect(url_for("modelos.modelos"))
-
-    ids_interfaces = [interface.id for interface in modelo.interfaces]
-
-    if ids_interfaces:
-        interface_em_uso = InterfaceEquipamento.query.filter(
-            InterfaceEquipamento.interface_modelo_id.in_(ids_interfaces)
-        ).first()
-
-        if interface_em_uso:
-            flash(
-                "Não é possível excluir: as interfaces deste modelo "
-                "estão sendo usadas por equipamentos.",
-                "erro"
-            )
-            return redirect(url_for("modelos.modelos"))
-
-    try:
-        db.session.delete(modelo)
-        db.session.commit()
-        flash("Modelo excluído com sucesso!", "sucesso")
-    except Exception:
-        db.session.rollback()
-        current_app.logger.exception("Erro ao excluir modelo")
-        flash("Não foi possível excluir o modelo.", "erro")
-
-    return redirect(url_for("modelos.modelos"))
+    return jsonify({"mensagem": "Modelo excluído com sucesso."})
 
 
-@bp_modelos.route(
-    "/modelos/<int:modelo_id>/interfaces",
-    methods=["GET", "POST"]
-)
-def interfaces_modelo(modelo_id):
+@bp_modelos.get("/modelos/<int:modelo_id>/interfaces")
+def listar_interfaces_modelo(modelo_id):
+    pagina, por_pagina = paginacao_da_requisicao()
 
-    modelo = db.session.get(ModeloEquipamento, modelo_id)
-
-    if modelo is None:
-        flash("Modelo não encontrado.", "erro")
-        return redirect(url_for("modelos.modelos"))
-
-    if request.method == "POST":
-
-        nome = request.form.get("nome", "").strip()
-        tipo = request.form.get("tipo", "").strip()
-        habilitada = "habilitada" in request.form
-        gerenciamento = "gerenciamento" in request.form
-
-        if not nome or not tipo:
-            flash("Informe o nome e o tipo da interface.", "erro")
-            return redirect(
-                url_for("modelos.interfaces_modelo", modelo_id=modelo.id)
-            )
-
-        if InterfaceModelo.query.filter_by(
-            modelo_id=modelo.id,
-            nome=nome
-        ).first():
-            flash(
-                "Já existe uma interface com esse nome neste modelo.",
-                "erro"
-            )
-            return redirect(
-                url_for("modelos.interfaces_modelo", modelo_id=modelo.id)
-            )
-
-        nova_interface = InterfaceModelo(
-            modelo_id=modelo.id,
-            nome=nome,
-            tipo=tipo,
-            habilitada=habilitada,
-            gerenciamento=gerenciamento
-        )
-
-        try:
-            db.session.add(nova_interface)
-            db.session.commit()
-            flash("Interface cadastrada com sucesso!", "sucesso")
-        except Exception:
-            db.session.rollback()
-            current_app.logger.exception("Erro ao cadastrar interface")
-            flash("Não foi possível cadastrar a interface.", "erro")
-
-        return redirect(
-            url_for("modelos.interfaces_modelo", modelo_id=modelo.id)
-        )
-
-    pagina = request.args.get("page", 1, type=int)
-
-    interfaces_paginadas = (
-        InterfaceModelo.query
-        .filter_by(modelo_id=modelo.id)
-        .order_by(InterfaceModelo.nome)
-        .paginate(page=pagina, per_page=50, error_out=False)
+    paginacao = interface_modelo_service.listar(
+        modelo_id,
+        pagina,
+        por_pagina,
+        request.args.get("busca"),
     )
 
-    return render_template(
-        "interfaces_modelo.html",
-        modelo=modelo,
-        interfaces=interfaces_paginadas
+    return jsonify(resposta_lista(paginacao))
+
+
+@bp_modelos.post("/modelos/<int:modelo_id>/interfaces")
+def criar_interface_modelo(modelo_id):
+    dados = corpo_json()
+
+    interface = interface_modelo_service.criar(
+        modelo_id,
+        dados.get("nome"),
+        dados.get("tipo"),
+        dados.get("habilitada"),
+        dados.get("gerenciamento"),
     )
 
+    return jsonify({
+        "mensagem": "Interface cadastrada com sucesso.",
+        "item": interface.to_dict(),
+    }), 201
 
-@bp_modelos.route(
-    "/modelos/<int:modelo_id>/interfaces/<int:interface_id>/editar",
-    methods=["GET", "POST"]
-)
-def editar_interface_modelo(modelo_id, interface_id):
 
-    modelo = db.session.get(ModeloEquipamento, modelo_id)
-    interface = db.session.get(InterfaceModelo, interface_id)
+@bp_modelos.put("/interfaces-modelo/<int:id>")
+def atualizar_interface_modelo(id):
+    dados = corpo_json()
 
-    if modelo is None:
-        flash("Modelo não encontrado.", "erro")
-        return redirect(url_for("modelos.modelos"))
-
-    if interface is None or interface.modelo_id != modelo.id:
-        flash("Interface não encontrada neste modelo.", "erro")
-        return redirect(
-            url_for("modelos.interfaces_modelo", modelo_id=modelo.id)
-        )
-
-    if request.method == "POST":
-
-        nome = request.form.get("nome", "").strip()
-        tipo = request.form.get("tipo", "").strip()
-        habilitada = "habilitada" in request.form
-        gerenciamento = "gerenciamento" in request.form
-
-        if not nome or not tipo:
-            flash("Informe o nome e o tipo da interface.", "erro")
-        elif InterfaceModelo.query.filter(
-            InterfaceModelo.modelo_id == modelo.id,
-            InterfaceModelo.nome == nome,
-            InterfaceModelo.id != interface.id
-        ).first():
-            flash(
-                "Já existe outra interface com esse nome neste modelo.",
-                "erro"
-            )
-        else:
-            try:
-                interface.nome = nome
-                interface.tipo = tipo
-                interface.habilitada = habilitada
-                interface.gerenciamento = gerenciamento
-
-                db.session.commit()
-                flash("Interface atualizada com sucesso!", "sucesso")
-                return redirect(
-                    url_for(
-                        "modelos.interfaces_modelo",
-                        modelo_id=modelo.id
-                    )
-                )
-            except Exception:
-                db.session.rollback()
-                current_app.logger.exception("Erro ao editar interface")
-                flash("Não foi possível atualizar a interface.", "erro")
-
-    return render_template(
-        "editar_interface_modelo.html",
-        modelo=modelo,
-        interface=interface
+    interface = interface_modelo_service.atualizar(
+        id,
+        dados.get("nome"),
+        dados.get("tipo"),
+        dados.get("habilitada"),
+        dados.get("gerenciamento"),
     )
 
+    return jsonify({
+        "mensagem": "Interface atualizada com sucesso.",
+        "item": interface.to_dict(),
+    })
 
-@bp_modelos.route(
-    "/modelos/<int:modelo_id>/interfaces/<int:interface_id>/excluir",
-    methods=["POST"]
-)
-def excluir_interface_modelo(modelo_id, interface_id):
 
-    modelo = db.session.get(ModeloEquipamento, modelo_id)
-    interface = db.session.get(InterfaceModelo, interface_id)
+@bp_modelos.delete("/interfaces-modelo/<int:id>")
+def excluir_interface_modelo(id):
+    interface_modelo_service.excluir(id)
 
-    if modelo is None:
-        flash("Modelo não encontrado.", "erro")
-        return redirect(url_for("modelos.modelos"))
+    return jsonify({"mensagem": "Interface excluída com sucesso."})
 
-    if interface is None or interface.modelo_id != modelo.id:
-        flash("Interface não encontrada neste modelo.", "erro")
-        return redirect(
-            url_for("modelos.interfaces_modelo", modelo_id=modelo.id)
-        )
 
-    if InterfaceEquipamento.query.filter_by(
-        interface_modelo_id=interface.id
-    ).first():
-        flash(
-            "Não é possível excluir: esta interface está sendo usada "
-            "por equipamentos.",
-            "erro"
-        )
-        return redirect(
-            url_for("modelos.interfaces_modelo", modelo_id=modelo.id)
-        )
+# ---------- Portas de alimentação do modelo ----------
 
-    try:
-        db.session.delete(interface)
-        db.session.commit()
-        flash("Interface excluída com sucesso!", "sucesso")
-    except Exception:
-        db.session.rollback()
-        current_app.logger.exception("Erro ao excluir interface")
-        flash("Não foi possível excluir a interface.", "erro")
+@bp_modelos.get("/modelos/<int:modelo_id>/portas-alimentacao")
+def listar_portas_modelo(modelo_id):
+    pagina, por_pagina = paginacao_da_requisicao()
 
-    return redirect(
-        url_for("modelos.interfaces_modelo", modelo_id=modelo.id)
+    paginacao = porta_alimentacao_service.listar(
+        modelo_id,
+        pagina,
+        por_pagina,
+        request.args.get("busca"),
     )
 
+    return jsonify(resposta_lista(paginacao))
 
-@bp_modelos.route(
-    "/modelos/<int:modelo_id>/portas-alimentacao",
-    methods=["GET", "POST"]
-)
-def portas_alimentacao_modelo(modelo_id):
 
-    modelo = db.session.get(ModeloEquipamento, modelo_id)
+@bp_modelos.post("/modelos/<int:modelo_id>/portas-alimentacao")
+def criar_porta_modelo(modelo_id):
+    dados = corpo_json()
 
-    if modelo is None:
-        flash("Modelo não encontrado.", "erro")
-        return redirect(url_for("modelos.modelos"))
-
-    if request.method == "POST":
-
-        nome = request.form.get("nome", "").strip()
-        tipo = request.form.get("tipo", "").strip()
-        descricao = request.form.get("descricao", "").strip()
-
-        if not nome or not tipo:
-            flash("Informe o nome e o tipo da porta.", "erro")
-            return redirect(
-                url_for(
-                    "modelos.portas_alimentacao_modelo",
-                    modelo_id=modelo.id
-                )
-            )
-
-        if PortaAlimentacaoModelo.query.filter_by(
-            modelo_id=modelo.id,
-            nome=nome
-        ).first():
-            flash("Já existe uma porta com esse nome neste modelo.", "erro")
-            return redirect(
-                url_for(
-                    "modelos.portas_alimentacao_modelo",
-                    modelo_id=modelo.id
-                )
-            )
-
-        nova_porta = PortaAlimentacaoModelo(
-            modelo_id=modelo.id,
-            nome=nome,
-            tipo=tipo,
-            descricao=descricao or None
-        )
-
-        try:
-            db.session.add(nova_porta)
-            db.session.commit()
-            flash("Porta de alimentação cadastrada com sucesso!", "sucesso")
-        except Exception:
-            db.session.rollback()
-            current_app.logger.exception(
-                "Erro ao cadastrar porta de alimentação"
-            )
-            flash(
-                "Não foi possível cadastrar a porta de alimentação.",
-                "erro"
-            )
-
-        return redirect(
-            url_for(
-                "modelos.portas_alimentacao_modelo",
-                modelo_id=modelo.id
-            )
-        )
-
-    portas = (
-        PortaAlimentacaoModelo.query
-        .filter_by(modelo_id=modelo.id)
-        .order_by(PortaAlimentacaoModelo.nome)
-        .all()
+    porta = porta_alimentacao_service.criar(
+        modelo_id,
+        dados.get("nome"),
+        dados.get("tipo"),
+        dados.get("descricao"),
     )
 
-    return render_template(
-        "portas_alimentacao_modelo.html",
-        modelo=modelo,
-        portas=portas
+    return jsonify({
+        "mensagem": "Porta de alimentação cadastrada com sucesso.",
+        "item": porta.to_dict(),
+    }), 201
+
+
+@bp_modelos.put("/portas-alimentacao/<int:id>")
+def atualizar_porta_modelo(id):
+    dados = corpo_json()
+
+    porta = porta_alimentacao_service.atualizar(
+        id,
+        dados.get("nome"),
+        dados.get("tipo"),
+        dados.get("descricao"),
     )
 
-
-@bp_modelos.route(
-    "/modelos/<int:modelo_id>/portas-alimentacao/<int:porta_id>/editar",
-    methods=["GET", "POST"]
-)
-def editar_porta_alimentacao_modelo(modelo_id, porta_id):
-
-    modelo = db.session.get(ModeloEquipamento, modelo_id)
-    porta = db.session.get(PortaAlimentacaoModelo, porta_id)
-
-    if modelo is None:
-        flash("Modelo não encontrado.", "erro")
-        return redirect(url_for("modelos.modelos"))
-
-    if porta is None or porta.modelo_id != modelo.id:
-        flash("Porta não encontrada neste modelo.", "erro")
-        return redirect(
-            url_for(
-                "modelos.portas_alimentacao_modelo",
-                modelo_id=modelo.id
-            )
-        )
-
-    if request.method == "POST":
-
-        nome = request.form.get("nome", "").strip()
-        tipo = request.form.get("tipo", "").strip()
-        descricao = request.form.get("descricao", "").strip()
-
-        if not nome or not tipo:
-            flash("Informe o nome e o tipo da porta.", "erro")
-        elif PortaAlimentacaoModelo.query.filter(
-            PortaAlimentacaoModelo.modelo_id == modelo.id,
-            PortaAlimentacaoModelo.nome == nome,
-            PortaAlimentacaoModelo.id != porta.id
-        ).first():
-            flash(
-                "Já existe outra porta com esse nome neste modelo.",
-                "erro"
-            )
-        else:
-            try:
-                porta.nome = nome
-                porta.tipo = tipo
-                porta.descricao = descricao or None
-
-                db.session.commit()
-                flash(
-                    "Porta de alimentação atualizada com sucesso!",
-                    "sucesso"
-                )
-                return redirect(
-                    url_for(
-                        "modelos.portas_alimentacao_modelo",
-                        modelo_id=modelo.id
-                    )
-                )
-            except Exception:
-                db.session.rollback()
-                current_app.logger.exception(
-                    "Erro ao editar porta de alimentação"
-                )
-                flash(
-                    "Não foi possível atualizar a porta de alimentação.",
-                    "erro"
-                )
-
-    return render_template(
-        "editar_porta_alimentacao_modelo.html",
-        modelo=modelo,
-        porta=porta
-    )
+    return jsonify({
+        "mensagem": "Porta de alimentação atualizada com sucesso.",
+        "item": porta.to_dict(),
+    })
 
 
-@bp_modelos.route(
-    "/modelos/<int:modelo_id>/portas-alimentacao/<int:porta_id>/excluir",
-    methods=["POST"]
-)
-def excluir_porta_alimentacao_modelo(modelo_id, porta_id):
+@bp_modelos.delete("/portas-alimentacao/<int:id>")
+def excluir_porta_modelo(id):
+    porta_alimentacao_service.excluir(id)
 
-    modelo = db.session.get(ModeloEquipamento, modelo_id)
-    porta = db.session.get(PortaAlimentacaoModelo, porta_id)
-
-    if modelo is None:
-        flash("Modelo não encontrado.", "erro")
-        return redirect(url_for("modelos.modelos"))
-
-    if porta is None or porta.modelo_id != modelo.id:
-        flash("Porta não encontrada neste modelo.", "erro")
-        return redirect(
-            url_for(
-                "modelos.portas_alimentacao_modelo",
-                modelo_id=modelo.id
-            )
-        )
-
-    try:
-        db.session.delete(porta)
-        db.session.commit()
-        flash("Porta de alimentação excluída com sucesso!", "sucesso")
-    except Exception:
-        db.session.rollback()
-        current_app.logger.exception(
-            "Erro ao excluir porta de alimentação"
-        )
-        flash("Não foi possível excluir a porta de alimentação.", "erro")
-
-    return redirect(
-        url_for(
-            "modelos.portas_alimentacao_modelo",
-            modelo_id=modelo.id
-        )
-    )
+    return jsonify({
+        "mensagem": "Porta de alimentação excluída com sucesso."
+    })

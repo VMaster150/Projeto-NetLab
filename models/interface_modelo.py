@@ -13,5 +13,15 @@ class InterfaceModelo(db.Model):
     gerenciamento = db.Column(db.Boolean,nullable=False,default=False)
     modelo = db.relationship("ModeloEquipamento",back_populates="interfaces")
 
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "modelo_id": self.modelo_id,
+            "nome": self.nome,
+            "tipo": self.tipo,
+            "habilitada": self.habilitada,
+            "gerenciamento": self.gerenciamento,
+        }
     def __repr__(self):
         return f"<InterfaceModelo {self.nome}>"

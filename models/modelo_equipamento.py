@@ -22,6 +22,20 @@ class ModeloEquipamento(db.Model):
         cascade="all, delete-orphan"
     )
 
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "fabricante_id": self.fabricante_id,
+            "fabricante_nome": (
+                self.fabricante.nome if self.fabricante else None
+            ),
+            "modelo": self.modelo,
+            "altura_u": self.altura_u,
+            "profundidade_completa": self.profundidade_completa,
+            "fluxo_ar": self.fluxo_ar,
+            "peso": self.peso,
+            "unidade_peso": self.unidade_peso,
+        }
 
     def __repr__(self):
         return f"<ModeloEquipamento {self.modelo}>"

@@ -12,6 +12,7 @@ from rotas.fabricantes import bp_fabricantes
 from rotas.modelos import bp_modelos
 from rotas.sistema import bp_sistema
 from rotas.login import bp_login
+from rotas.usuarios import bp_usuarios
 
 app = Flask(__name__)
 
@@ -37,6 +38,8 @@ def carregar_usuario(usuario_id):
         return db.session.get(Usuario, int(usuario_id))
     except (TypeError, ValueError):
         return None
+
+
 
 
 @login_manager.unauthorized_handler
@@ -67,15 +70,22 @@ app.register_blueprint(bp_modelos)
 app.register_blueprint(bp_conexoes)
 app.register_blueprint(bp_sistema)
 app.register_blueprint(bp_login)
+app.register_blueprint(bp_usuarios)
+
 
 
 with app.app_context():
     db.create_all()
 
-    if not Usuario.query.filter_by(nome="admin").first():
-        admin = Usuario(nome="admin")
+    admin = Usuario.query.filter_by(nome="admin").first()
+
+    if admin is None:
+        admin = Usuario(nome="admin", papel="admin")
         admin.definir_senha("netlab")
         db.session.add(admin)
+        db.session.commit()
+    elif admin.papel != "admin":
+        admin.papel = "admin"
         db.session.commit()
 
 
