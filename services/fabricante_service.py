@@ -3,8 +3,19 @@ from models.fabricante import Fabricante
 from services.erros import ConflitoError, NaoEncontradoError, ValidacaoError
 
 
-def listar():
-    return Fabricante.query.order_by(Fabricante.nome).all()
+def listar(pagina, por_pagina, busca=None):
+    consulta = Fabricante.query
+
+    if busca:
+        consulta = consulta.filter(
+            Fabricante.nome.ilike(f"%{busca.strip()}%")
+        )
+
+    return consulta.order_by(Fabricante.nome).paginate(
+        page=pagina,
+        per_page=por_pagina,
+        error_out=False,
+    )
 
 
 def buscar(fabricante_id):
