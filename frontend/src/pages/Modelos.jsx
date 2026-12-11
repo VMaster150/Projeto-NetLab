@@ -5,7 +5,6 @@ import { useNavigate } from "react-router-dom";
 export default function Modelos() {
   const navegar = useNavigate();
 
-  // ---- estados ----
   const [lista, setLista] = useState([]);
 
   const [pagina, setPagina] = useState(1);
@@ -34,7 +33,6 @@ export default function Modelos() {
   const [pesoPut, setPesoPut] = useState("");
   const [unidadePesoPut, setUnidadePesoPut] = useState("");
 
-  // ---- carregar uma página ----
   const carregar = async (paginaAtual, termo) => {
     let url = "/api/modelos?pagina=" + paginaAtual;
 
@@ -53,7 +51,6 @@ export default function Modelos() {
     carregar(1, "");
   }, []);
 
-  // ---- buscar por ID ou por nome ----
   const buscar = async (evento) => {
     evento.preventDefault();
     const termo = busca.trim();
@@ -64,7 +61,6 @@ export default function Modelos() {
     }
 
     try {
-      // só números => busca por ID
       if (/^\d+$/.test(termo)) {
         const resposta = await axios.get("/api/modelos/" + termo);
         setLista([resposta.data.item]);
@@ -73,7 +69,6 @@ export default function Modelos() {
         setPagina(1);
         setBuscaAplicada("");
       } else {
-        // com letras => busca por nome do modelo ou do fabricante
         setBuscaAplicada(termo);
         await carregar(1, termo);
       }
@@ -86,14 +81,12 @@ export default function Modelos() {
     }
   };
 
-  // ---- limpar busca ----
   const limparBusca = () => {
     setBusca("");
     setBuscaAplicada("");
     carregar(1, "");
   };
 
-  // ---- cadastrar ----
   const cadastrar = async (evento) => {
     evento.preventDefault();
 
@@ -125,7 +118,6 @@ export default function Modelos() {
     }
   };
 
-  // ---- deletar ----
   const deletar = async (evento) => {
     evento.preventDefault();
 
@@ -139,7 +131,6 @@ export default function Modelos() {
     }
   };
 
-  // ---- atualizar ----
   const atualizar = async (evento) => {
     evento.preventDefault();
 
@@ -181,7 +172,6 @@ export default function Modelos() {
       </section>
 
       <div className="grade">
-        {/* ---------- buscar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Buscar</h2>
@@ -218,7 +208,6 @@ export default function Modelos() {
           </p>
         </div>
 
-        {/* ---------- cadastrar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Cadastrar</h2>
@@ -312,7 +301,6 @@ export default function Modelos() {
           </form>
         </div>
 
-        {/* ---------- deletar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Deletar</h2>
@@ -336,7 +324,6 @@ export default function Modelos() {
           </form>
         </div>
 
-        {/* ---------- atualizar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Atualizar</h2>
@@ -442,7 +429,6 @@ export default function Modelos() {
         </div>
       </div>
 
-      {/* ---------- lista ---------- */}
       <div className="cartao">
         <div className="cabecalho-cartao">
           <h2>Modelos cadastrados</h2>

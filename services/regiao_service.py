@@ -100,7 +100,6 @@ def atualizar(regiao_id, nome, descricao=None, regiao_pai_id=None):
 
 
 def _niveis_da_arvore(regiao_id):
-    """IDs da região separados por nível: [[pai], [filhos], [netos], ...]."""
     niveis = [[regiao_id]]
 
     while True:
@@ -122,7 +121,6 @@ def _ids_da_arvore(regiao_id):
 
 
 def dependencias(regiao_id):
-    """Quantos itens serão apagados junto com a região."""
     buscar(regiao_id)
     ids = _ids_da_arvore(regiao_id)
 
@@ -147,7 +145,6 @@ def excluir(regiao_id):
     )
 
     try:
-        # 1. Conexões (inclusive as que ligam esta região a equipamentos de fora).
         db.session.execute(
             delete(Conexao).where(
                 or_(
@@ -157,7 +154,6 @@ def excluir(regiao_id):
             )
         )
 
-        # 2. Interfaces e equipamentos (de todos os níveis).
         db.session.execute(
             delete(InterfaceEquipamento).where(
                 InterfaceEquipamento.equipamento_id.in_(equipamentos)
@@ -167,7 +163,6 @@ def excluir(regiao_id):
             delete(Equipamento).where(Equipamento.regiao_id.in_(ids))
         )
 
-        # 3. Regiões das folhas para a raiz (respeita a FK regiao_pai_id).
         for nivel in reversed(niveis):
             db.session.execute(
                 delete(Regiao).where(Regiao.id.in_(nivel))

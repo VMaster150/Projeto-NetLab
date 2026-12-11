@@ -6,24 +6,20 @@ export default function RegiaoDetalhe() {
   const { id } = useParams();
   const navegar = useNavigate();
 
-  // ---- estados ----
   const [regiao, setRegiao] = useState(null);
   const [subregioes, setSubregioes] = useState([]);
   const [equipamentos, setEquipamentos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
-  // ---- nova sub-região ----
   const [nomeSub, setNomeSub] = useState("");
   const [descricaoSub, setDescricaoSub] = useState("");
 
-  // ---- novo equipamento ----
   const [nomeEquipamento, setNomeEquipamento] = useState("");
   const [tipoEquipamento, setTipoEquipamento] = useState("");
   const [fabricanteId, setFabricanteId] = useState("");
   const [modeloId, setModeloId] = useState("");
 
-  // ---- carregar a região ----
   const carregar = async () => {
     try {
       const resposta = await axios.get("/api/regioes/" + id);
@@ -50,7 +46,6 @@ export default function RegiaoDetalhe() {
     carregar();
   }, [id]);
 
-  // ---- cadastrar sub-região ----
   const cadastrarSubregiao = async (evento) => {
     evento.preventDefault();
 
@@ -70,7 +65,6 @@ export default function RegiaoDetalhe() {
     }
   };
 
-  // ---- cadastrar equipamento ----
   const cadastrarEquipamento = async (evento) => {
     evento.preventDefault();
 
@@ -125,7 +119,6 @@ export default function RegiaoDetalhe() {
       </section>
 
       <div className="grade">
-        {/* ---------- informações ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Informações</h2>
@@ -158,7 +151,6 @@ export default function RegiaoDetalhe() {
           </div>
         </div>
 
-        {/* ---------- nova sub-região ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Nova sub-região</h2>
@@ -194,7 +186,6 @@ export default function RegiaoDetalhe() {
           </form>
         </div>
 
-        {/* ---------- novo equipamento ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Novo equipamento</h2>
@@ -245,9 +236,6 @@ export default function RegiaoDetalhe() {
                 value={modeloId}
                 onChange={(e) => setModeloId(e.target.value)}
               />
-              <small>
-                Com modelo, as interfaces são criadas automaticamente.
-              </small>
             </div>
 
             <button type="submit" className="botao-principal">
@@ -256,7 +244,6 @@ export default function RegiaoDetalhe() {
           </form>
         </div>
 
-        {/* ---------- atalhos ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Atalhos</h2>
@@ -273,7 +260,6 @@ export default function RegiaoDetalhe() {
         </div>
       </div>
 
-      {/* ---------- sub-regiões ---------- */}
       <div className="cartao espaco-topo">
         <div className="cabecalho-cartao">
           <h2>Sub-regiões</h2>
@@ -313,7 +299,6 @@ export default function RegiaoDetalhe() {
         )}
       </div>
 
-      {/* ---------- equipamentos ---------- */}
       <div className="cartao espaco-topo">
         <div className="cabecalho-cartao">
           <h2>Equipamentos nesta região</h2>

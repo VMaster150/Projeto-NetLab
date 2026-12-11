@@ -5,7 +5,6 @@ import { useNavigate } from "react-router-dom";
 export default function Fabricantes() {
   const navegar = useNavigate();
 
-  // ---- estados ----
   const [lista, setLista] = useState([]);
 
   const [pagina, setPagina] = useState(1);
@@ -22,7 +21,6 @@ export default function Fabricantes() {
   const [idParaPut, setIdParaPut] = useState("");
   const [nomeParaPut, setNomeParaPut] = useState("");
 
-  // ---- carregar uma página ----
   const carregar = async (paginaAtual, termo) => {
     let url = "/api/fabricantes?pagina=" + paginaAtual;
 
@@ -41,19 +39,16 @@ export default function Fabricantes() {
     carregar(1, "");
   }, []);
 
-  // ---- buscar por ID ou por nome ----
   const buscar = async (evento) => {
     evento.preventDefault();
     const termo = busca.trim();
 
-    // campo vazio: volta para a lista completa
     if (termo === "") {
       limparBusca();
       return;
     }
 
     try {
-      // só números => busca por ID
       if (/^\d+$/.test(termo)) {
         const resposta = await axios.get("/api/fabricantes/" + termo);
         setLista([resposta.data.item]);
@@ -62,7 +57,6 @@ export default function Fabricantes() {
         setPagina(1);
         setBuscaAplicada("");
       } else {
-        // com letras => busca por nome
         setBuscaAplicada(termo);
         await carregar(1, termo);
       }
@@ -75,14 +69,12 @@ export default function Fabricantes() {
     }
   };
 
-  // ---- limpar busca ----
   const limparBusca = () => {
     setBusca("");
     setBuscaAplicada("");
     carregar(1, "");
   };
 
-  // ---- cadastrar ----
   const cadastrar = async (evento) => {
     evento.preventDefault();
 
@@ -96,7 +88,6 @@ export default function Fabricantes() {
     }
   };
 
-  // ---- deletar ----
   const deletar = async (evento) => {
     evento.preventDefault();
 
@@ -110,7 +101,6 @@ export default function Fabricantes() {
     }
   };
 
-  // ---- atualizar ----
   const atualizar = async (evento) => {
     evento.preventDefault();
 
@@ -134,7 +124,6 @@ export default function Fabricantes() {
       </section>
 
       <div className="grade">
-        {/* ---------- buscar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Buscar</h2>
@@ -171,7 +160,6 @@ export default function Fabricantes() {
           </p>
         </div>
 
-        {/* ---------- cadastrar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Cadastrar</h2>
@@ -196,7 +184,6 @@ export default function Fabricantes() {
           </form>
         </div>
 
-        {/* ---------- deletar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Deletar</h2>
@@ -220,7 +207,6 @@ export default function Fabricantes() {
           </form>
         </div>
 
-        {/* ---------- atualizar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Atualizar</h2>
@@ -256,7 +242,6 @@ export default function Fabricantes() {
         </div>
       </div>
 
-      {/* ---------- lista ---------- */}
       <div className="cartao">
         <div className="cabecalho-cartao">
           <h2>Fabricantes cadastrados</h2>

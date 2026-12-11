@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -42,7 +41,7 @@
 
     <section class="grade">
 
-        <!-- FORMULÁRIO DE CADASTRO -->
+
         <article class="cartao">
             <div class="cabecalho-cartao">
                 <h2>Novo equipamento</h2>
@@ -120,7 +119,7 @@
             </form>
         </article>
 
-        <!-- LISTA E FILTRO DE EQUIPAMENTOS -->
+
         <article class="cartao">
 
             <div class="cabecalho-cartao">
@@ -135,7 +134,7 @@
                 </span>
             </div>
 
-            <!-- BOTÃO PARA MOSTRAR OU OCULTAR O FILTRO -->
+
             <div style="margin-bottom: 18px;">
                 <button
                     type="button"
@@ -148,7 +147,7 @@
                 </button>
             </div>
 
-            <!-- FORMULÁRIO DE FILTRO -->
+
             <form
                 id="form-filtro-regioes"
                 method="GET"
@@ -186,7 +185,7 @@
                 </div>
             </form>
 
-            <!-- TABELA DE EQUIPAMENTOS -->
+
             {% if equipamentos %}
                 <div class="tabela-responsiva">
                     <table>
@@ -290,11 +289,9 @@
 </footer>
 
 <script>
-    // Seletores do cadastro de fabricante e modelo
     const seletorFabricante = document.getElementById("fabricante_id");
     const seletorModelo = document.getElementById("modelo_id");
 
-    // Carrega os modelos conforme o fabricante selecionado
     seletorFabricante.addEventListener("change", async function () {
         const fabricanteId = this.value;
 
@@ -351,7 +348,6 @@
         }
     });
 
-    // Mostrar e ocultar o filtro por região
     const botaoFiltroRegiao = document.getElementById(
         "botao-filtro-regiao"
     );

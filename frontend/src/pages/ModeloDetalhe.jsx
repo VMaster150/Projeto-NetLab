@@ -6,18 +6,15 @@ export default function ModeloDetalhe() {
   const { id } = useParams();
   const navegar = useNavigate();
 
-  // ---- estados da página ----
   const [modelo, setModelo] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
-  // ---- equipamentos usando este modelo ----
   const [equipamentos, setEquipamentos] = useState([]);
   const [paginaEquipamentos, setPaginaEquipamentos] = useState(1);
   const [paginasEquipamentos, setPaginasEquipamentos] = useState(1);
   const [totalEquipamentos, setTotalEquipamentos] = useState(0);
 
-  // ---- interfaces do modelo ----
   const [interfaces, setInterfaces] = useState([]);
   const [paginaInterfaces, setPaginaInterfaces] = useState(1);
   const [paginasInterfaces, setPaginasInterfaces] = useState(1);
@@ -25,7 +22,6 @@ export default function ModeloDetalhe() {
   const [buscaInterface, setBuscaInterface] = useState("");
   const [buscaInterfaceAplicada, setBuscaInterfaceAplicada] = useState("");
 
-  // ---- portas de alimentação do modelo ----
   const [portas, setPortas] = useState([]);
   const [paginaPortas, setPaginaPortas] = useState(1);
   const [paginasPortas, setPaginasPortas] = useState(1);
@@ -33,7 +29,6 @@ export default function ModeloDetalhe() {
   const [buscaPorta, setBuscaPorta] = useState("");
   const [buscaPortaAplicada, setBuscaPortaAplicada] = useState("");
 
-  // ---- atualizar modelo ----
   const [fabricanteId, setFabricanteId] = useState("");
   const [nomeModelo, setNomeModelo] = useState("");
   const [alturaU, setAlturaU] = useState("");
@@ -42,18 +37,15 @@ export default function ModeloDetalhe() {
   const [peso, setPeso] = useState("");
   const [unidadePeso, setUnidadePeso] = useState("");
 
-  // ---- nova interface ----
   const [nomeInterface, setNomeInterface] = useState("");
   const [tipoInterface, setTipoInterface] = useState("");
   const [habilitadaInterface, setHabilitadaInterface] = useState(true);
   const [gerenciamentoInterface, setGerenciamentoInterface] = useState(false);
 
-  // ---- nova porta de alimentação ----
   const [nomePorta, setNomePorta] = useState("");
   const [tipoPorta, setTipoPorta] = useState("");
   const [descricaoPorta, setDescricaoPorta] = useState("");
 
-  // ---- carregar equipamentos do modelo ----
   const carregarEquipamentos = async (paginaAtual) => {
     const resposta = await axios.get(
       "/api/equipamentos?modelo_id=" + id + "&pagina=" + paginaAtual,
@@ -64,7 +56,6 @@ export default function ModeloDetalhe() {
     setPaginaEquipamentos(paginaAtual);
   };
 
-  // ---- carregar interfaces do modelo ----
   const carregarInterfaces = async (paginaAtual, termo) => {
     let url =
       "/api/modelos/" + id + "/interfaces?pagina=" + paginaAtual;
@@ -80,7 +71,6 @@ export default function ModeloDetalhe() {
     setPaginaInterfaces(paginaAtual);
   };
 
-  // ---- carregar portas do modelo ----
   const carregarPortas = async (paginaAtual, termo) => {
     let url =
       "/api/modelos/" +
@@ -99,7 +89,6 @@ export default function ModeloDetalhe() {
     setPaginaPortas(paginaAtual);
   };
 
-  // ---- carregar o modelo ----
   const carregar = async () => {
     try {
       const resposta = await axios.get("/api/modelos/" + id);
@@ -107,7 +96,6 @@ export default function ModeloDetalhe() {
 
       setModelo(item);
 
-      // formulário de atualização preenchido
       setFabricanteId(String(item.fabricante_id));
       setNomeModelo(item.modelo);
       setAlturaU(item.altura_u != null ? String(item.altura_u) : "");
@@ -134,7 +122,6 @@ export default function ModeloDetalhe() {
     carregar();
   }, [id]);
 
-  // ---- buscar interface por nome ----
   const buscarInterface = async (evento) => {
     evento.preventDefault();
     const termo = buscaInterface.trim();
@@ -149,14 +136,12 @@ export default function ModeloDetalhe() {
     await carregarInterfaces(1, termo);
   };
 
-  // ---- limpar busca de interface ----
   const limparBuscaInterface = () => {
     setBuscaInterface("");
     setBuscaInterfaceAplicada("");
     carregarInterfaces(1, "");
   };
 
-  // ---- buscar porta por nome ----
   const buscarPorta = async (evento) => {
     evento.preventDefault();
     const termo = buscaPorta.trim();
@@ -171,14 +156,12 @@ export default function ModeloDetalhe() {
     await carregarPortas(1, termo);
   };
 
-  // ---- limpar busca de porta ----
   const limparBuscaPorta = () => {
     setBuscaPorta("");
     setBuscaPortaAplicada("");
     carregarPortas(1, "");
   };
 
-  // ---- atualizar modelo ----
   const atualizarModelo = async (evento) => {
     evento.preventDefault();
 
@@ -200,7 +183,6 @@ export default function ModeloDetalhe() {
     }
   };
 
-  // ---- excluir modelo ----
   const excluirModelo = async () => {
     const confirmar = window.confirm(
       "Deseja excluir o modelo " + modelo.modelo + "?",
@@ -219,7 +201,6 @@ export default function ModeloDetalhe() {
     }
   };
 
-  // ---- cadastrar interface ----
   const cadastrarInterface = async (evento) => {
     evento.preventDefault();
 
@@ -243,7 +224,6 @@ export default function ModeloDetalhe() {
     }
   };
 
-  // ---- excluir interface ----
   const excluirInterface = async (interfaceId) => {
     const confirmar = window.confirm(
       "Deseja excluir esta interface?",
@@ -264,7 +244,6 @@ export default function ModeloDetalhe() {
     }
   };
 
-  // ---- cadastrar porta de alimentação ----
   const cadastrarPorta = async (evento) => {
     evento.preventDefault();
 
@@ -288,7 +267,6 @@ export default function ModeloDetalhe() {
     }
   };
 
-  // ---- excluir porta de alimentação ----
   const excluirPorta = async (portaId) => {
     const confirmar = window.confirm(
       "Deseja excluir esta porta de alimentação?",
@@ -340,7 +318,6 @@ export default function ModeloDetalhe() {
       </section>
 
       <div className="grade">
-        {/* ---------- informações ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Informações</h2>
@@ -393,7 +370,6 @@ export default function ModeloDetalhe() {
           </div>
         </div>
 
-        {/* ---------- atualizar modelo ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Atualizar modelo</h2>
@@ -483,7 +459,6 @@ export default function ModeloDetalhe() {
           </form>
         </div>
 
-        {/* ---------- nova interface ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Nova interface</h2>
@@ -546,7 +521,6 @@ export default function ModeloDetalhe() {
           </form>
         </div>
 
-        {/* ---------- nova porta ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Nova porta de alimentação</h2>
@@ -594,7 +568,6 @@ export default function ModeloDetalhe() {
           </form>
         </div>
 
-        {/* ---------- atalhos ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Atalhos</h2>
@@ -616,7 +589,6 @@ export default function ModeloDetalhe() {
         </div>
       </div>
 
-      {/* ---------- equipamentos usando o modelo ---------- */}
       <div className="cartao espaco-topo">
         <div className="cabecalho-cartao">
           <h2>Equipamentos usando este modelo</h2>
@@ -686,7 +658,6 @@ export default function ModeloDetalhe() {
         </div>
       </div>
 
-      {/* ---------- interfaces do modelo ---------- */}
       <div className="cartao espaco-topo">
         <div className="cabecalho-cartao">
           <h2>Interfaces do modelo</h2>
@@ -785,7 +756,6 @@ export default function ModeloDetalhe() {
         </div>
       </div>
 
-      {/* ---------- portas de alimentação ---------- */}
       <div className="cartao espaco-topo">
         <div className="cabecalho-cartao">
           <h2>Portas de alimentação</h2>

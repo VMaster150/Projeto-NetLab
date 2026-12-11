@@ -151,8 +151,6 @@ def excluir_interface_modelo(id):
     return jsonify({"mensagem": "Interface excluída com sucesso."})
 
 
-# ---------- Portas de alimentação do modelo ----------
-
 @bp_modelos.get("/modelos/<int:modelo_id>/portas-alimentacao")
 def listar_portas_modelo(modelo_id):
     pagina, por_pagina = paginacao_da_requisicao()

@@ -6,13 +6,11 @@ export default function FabricanteDetalhe() {
   const { id } = useParams();
   const navegar = useNavigate();
 
-  // ---- estados ----
   const [fabricante, setFabricante] = useState(null);
   const [equipamentosUsando, setEquipamentosUsando] = useState(0);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
-  // ---- modelos do fabricante ----
   const [modelos, setModelos] = useState([]);
   const [pagina, setPagina] = useState(1);
   const [paginas, setPaginas] = useState(1);
@@ -20,10 +18,8 @@ export default function FabricanteDetalhe() {
   const [busca, setBusca] = useState("");
   const [buscaAplicada, setBuscaAplicada] = useState("");
 
-  // ---- atualizar fabricante ----
   const [nome, setNome] = useState("");
 
-  // ---- novo modelo ----
   const [nomeModelo, setNomeModelo] = useState("");
   const [alturaU, setAlturaU] = useState("");
   const [fluxoAr, setFluxoAr] = useState("");
@@ -31,7 +27,6 @@ export default function FabricanteDetalhe() {
   const [unidadePeso, setUnidadePeso] = useState("");
   const [profundidadeCompleta, setProfundidadeCompleta] = useState(false);
 
-  // ---- carregar modelos ----
   const carregarModelos = async (paginaAtual, termo) => {
     let url =
       "/api/modelos?fabricante_id=" + id + "&pagina=" + paginaAtual;
@@ -47,7 +42,6 @@ export default function FabricanteDetalhe() {
     setPagina(paginaAtual);
   };
 
-  // ---- carregar o fabricante ----
   const carregar = async () => {
     try {
       const resposta = await axios.get("/api/fabricantes/" + id);
@@ -75,7 +69,6 @@ export default function FabricanteDetalhe() {
     carregar();
   }, [id]);
 
-  // ---- buscar modelo por ID ou nome ----
   const buscar = async (evento) => {
     evento.preventDefault();
     const termo = busca.trim();
@@ -85,7 +78,6 @@ export default function FabricanteDetalhe() {
       return;
     }
 
-    // só números => abre o modelo pelo ID
     if (/^\d+$/.test(termo)) {
       navegar("/modelos/" + termo);
       return;
@@ -103,14 +95,12 @@ export default function FabricanteDetalhe() {
     }
   };
 
-  // ---- limpar busca ----
   const limparBusca = () => {
     setBusca("");
     setBuscaAplicada("");
     carregarModelos(1, "");
   };
 
-  // ---- atualizar fabricante ----
   const atualizarFabricante = async (evento) => {
     evento.preventDefault();
 
@@ -123,7 +113,6 @@ export default function FabricanteDetalhe() {
     }
   };
 
-  // ---- excluir fabricante ----
   const excluirFabricante = async () => {
     let mensagem = "Deseja excluir o fabricante " + fabricante.nome + "?";
 
@@ -149,7 +138,6 @@ export default function FabricanteDetalhe() {
     }
   };
 
-  // ---- cadastrar modelo ----
   const cadastrarModelo = async (evento) => {
     evento.preventDefault();
 
@@ -210,7 +198,6 @@ export default function FabricanteDetalhe() {
       </section>
 
       <div className="grade">
-        {/* ---------- informações ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Informações</h2>
@@ -240,7 +227,6 @@ export default function FabricanteDetalhe() {
           </div>
         </div>
 
-        {/* ---------- atualizar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Atualizar fabricante</h2>
@@ -264,7 +250,6 @@ export default function FabricanteDetalhe() {
           </form>
         </div>
 
-        {/* ---------- novo modelo ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Novo modelo deste fabricante</h2>
@@ -348,7 +333,6 @@ export default function FabricanteDetalhe() {
           </form>
         </div>
 
-        {/* ---------- atalhos ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Atalhos</h2>
@@ -365,7 +349,6 @@ export default function FabricanteDetalhe() {
         </div>
       </div>
 
-      {/* ---------- modelos ---------- */}
       <div className="cartao espaco-topo">
         <div className="cabecalho-cartao">
           <h2>Modelos deste fabricante</h2>

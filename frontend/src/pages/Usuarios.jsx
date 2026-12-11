@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 
 export default function Usuarios() {
-  // ---- estados ----
   const [lista, setLista] = useState([]);
 
   const [pagina, setPagina] = useState(1);
@@ -23,7 +22,6 @@ export default function Usuarios() {
   const [papelPut, setPapelPut] = useState("operador");
   const [senhaPut, setSenhaPut] = useState("");
 
-  // ---- carregar uma página ----
   const carregar = async (paginaAtual, termo) => {
     let url = "/api/usuarios?pagina=" + paginaAtual;
 
@@ -42,19 +40,16 @@ export default function Usuarios() {
     carregar(1, "");
   }, []);
 
-  // ---- buscar por ID ou por nome ----
   const buscar = async (evento) => {
     evento.preventDefault();
     const termo = busca.trim();
 
-    // campo vazio: volta para a lista completa
     if (termo === "") {
       limparBusca();
       return;
     }
 
     try {
-      // só números => busca por ID
       if (/^\d+$/.test(termo)) {
         const resposta = await axios.get("/api/usuarios/" + termo);
         setLista([resposta.data.item]);
@@ -63,7 +58,6 @@ export default function Usuarios() {
         setPagina(1);
         setBuscaAplicada("");
       } else {
-        // com letras => busca por nome
         setBuscaAplicada(termo);
         await carregar(1, termo);
       }
@@ -76,14 +70,12 @@ export default function Usuarios() {
     }
   };
 
-  // ---- limpar busca ----
   const limparBusca = () => {
     setBusca("");
     setBuscaAplicada("");
     carregar(1, "");
   };
 
-  // ---- cadastrar ----
   const cadastrar = async (evento) => {
     evento.preventDefault();
 
@@ -99,7 +91,6 @@ export default function Usuarios() {
     }
   };
 
-  // ---- deletar ----
   const deletar = async (evento) => {
     evento.preventDefault();
 
@@ -113,7 +104,6 @@ export default function Usuarios() {
     }
   };
 
-  // ---- atualizar (senha vazia mantém a atual) ----
   const atualizar = async (evento) => {
     evento.preventDefault();
 
@@ -143,7 +133,6 @@ export default function Usuarios() {
       </section>
 
       <div className="grade">
-        {/* ---------- buscar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Buscar</h2>
@@ -180,7 +169,6 @@ export default function Usuarios() {
           </p>
         </div>
 
-        {/* ---------- cadastrar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Cadastrar</h2>
@@ -229,7 +217,6 @@ export default function Usuarios() {
           </form>
         </div>
 
-        {/* ---------- deletar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Deletar</h2>
@@ -253,7 +240,6 @@ export default function Usuarios() {
           </form>
         </div>
 
-        {/* ---------- atualizar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Atualizar</h2>
@@ -312,7 +298,6 @@ export default function Usuarios() {
         </div>
       </div>
 
-      {/* ---------- lista ---------- */}
       <div className="cartao">
         <div className="cabecalho-cartao">
           <h2>Usuários cadastrados</h2>

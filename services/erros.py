@@ -1,9 +1,4 @@
 class ErroDeNegocio(Exception):
-    """Erro esperado da regra de negócio.
-
-    O status HTTP correspondente é usado pelo handler global do app.py
-    para montar a resposta JSON.
-    """
 
     status = 400
 

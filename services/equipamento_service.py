@@ -258,8 +258,6 @@ def atualizar(equipamento_id, nome, tipo, regiao_id):
     if regiao is None:
         raise ValidacaoError("A região informada não existe.")
 
-    # Fabricante e modelo não mudam na edição: as interfaces do
-    # equipamento já foram criadas a partir do modelo original.
     equipamento.nome = nome
     equipamento.tipo = tipo
     equipamento.regiao_id = regiao.id

@@ -23,7 +23,6 @@ app.config["SQLALCHEMY_DATABASE_URI"] = (
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-# Deixa acentos legíveis no JSON (em vez de \u00e7 etc.)
 app.json.ensure_ascii = False
 
 db.init_app(app)
@@ -41,11 +40,8 @@ def carregar_usuario(usuario_id):
         return None
 
 
-
-
 @login_manager.unauthorized_handler
 def nao_autenticado():
-    # Em API não se redireciona para /login: devolve 401 em JSON.
     return jsonify({"erro": "Autenticação necessária."}), 401
 
 
@@ -73,7 +69,6 @@ app.register_blueprint(bp_conexoes_api)
 app.register_blueprint(bp_sistema)
 app.register_blueprint(bp_login)
 app.register_blueprint(bp_usuarios)
-
 
 
 with app.app_context():

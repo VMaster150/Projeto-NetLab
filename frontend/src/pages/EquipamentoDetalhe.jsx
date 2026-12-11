@@ -5,18 +5,15 @@ import { Link, useParams } from "react-router-dom";
 export default function EquipamentoDetalhe() {
   const { id } = useParams();
 
-  // ---- estados ----
   const [equipamento, setEquipamento] = useState(null);
   const [interfaces, setInterfaces] = useState([]);
   const [conexoes, setConexoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
-  // ---- nova interface ----
   const [nomeInterface, setNomeInterface] = useState("");
   const [tipoInterface, setTipoInterface] = useState("Ethernet");
 
-  // ---- novo cabo ----
   const [interfaceOrigemId, setInterfaceOrigemId] = useState("");
   const [equipamentosDestino, setEquipamentosDestino] = useState([]);
   const [equipamentoDestinoId, setEquipamentoDestinoId] = useState("");
@@ -25,7 +22,6 @@ export default function EquipamentoDetalhe() {
   const [tipoCabo, setTipoCabo] = useState("Ethernet");
   const [descricaoCabo, setDescricaoCabo] = useState("");
 
-  // ---- carregar o equipamento ----
   const carregar = async () => {
     try {
       const resposta = await axios.get("/api/equipamentos/" + id);
@@ -62,7 +58,6 @@ export default function EquipamentoDetalhe() {
     carregar();
   }, [id]);
 
-  // ---- cadastrar interface ----
   const cadastrarInterface = async (evento) => {
     evento.preventDefault();
 
@@ -81,7 +76,6 @@ export default function EquipamentoDetalhe() {
     }
   };
 
-  // ---- excluir interface ----
   const excluirInterface = async (interfaceId) => {
     const confirmar = window.confirm("Deseja excluir esta interface?");
 
@@ -100,7 +94,6 @@ export default function EquipamentoDetalhe() {
     }
   };
 
-  // ---- carregar interfaces do equipamento destino ----
   const escolherEquipamentoDestino = async (evento) => {
     const valor = evento.target.value;
 
@@ -138,7 +131,6 @@ export default function EquipamentoDetalhe() {
     }
   };
 
-  // ---- conectar cabo ----
   const conectarCabo = async (evento) => {
     evento.preventDefault();
 
@@ -163,7 +155,6 @@ export default function EquipamentoDetalhe() {
     }
   };
 
-  // ---- desconectar cabo ----
   const desconectar = async (conexaoId) => {
     const confirmar = window.confirm("Deseja desconectar este cabo?");
 
@@ -182,7 +173,6 @@ export default function EquipamentoDetalhe() {
     }
   };
 
-  // ---- contas auxiliares ----
   const idsConectados = new Set();
 
   conexoes.forEach((conexao) => {
@@ -242,7 +232,6 @@ export default function EquipamentoDetalhe() {
       </section>
 
       <div className="grade">
-        {/* ---------- informações ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Informações</h2>
@@ -283,7 +272,6 @@ export default function EquipamentoDetalhe() {
           </div>
         </div>
 
-        {/* ---------- nova interface ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Nova interface</h2>
@@ -320,7 +308,6 @@ export default function EquipamentoDetalhe() {
           </form>
         </div>
 
-        {/* ---------- novo cabo ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Adicionar cabo</h2>
@@ -413,7 +400,6 @@ export default function EquipamentoDetalhe() {
           </form>
         </div>
 
-        {/* ---------- atalhos ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Atalhos</h2>
@@ -435,7 +421,6 @@ export default function EquipamentoDetalhe() {
         </div>
       </div>
 
-      {/* ---------- interfaces ---------- */}
       <div className="cartao espaco-topo">
         <div className="cabecalho-cartao">
           <h2>Interfaces</h2>
@@ -509,7 +494,6 @@ export default function EquipamentoDetalhe() {
         )}
       </div>
 
-      {/* ---------- conexões ---------- */}
       <div className="cartao espaco-topo">
         <div className="cabecalho-cartao">
           <h2>Cabos conectados</h2>

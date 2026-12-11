@@ -5,7 +5,6 @@ import { useNavigate } from "react-router-dom";
 export default function Regioes() {
   const navegar = useNavigate();
 
-  // ---- estados ----
   const [lista, setLista] = useState([]);
 
   const [pagina, setPagina] = useState(1);
@@ -24,7 +23,6 @@ export default function Regioes() {
   const [nomeParaPut, setNomeParaPut] = useState("");
   const [descricaoParaPut, setDescricaoParaPut] = useState("");
 
-  // ---- carregar uma página ----
   const carregar = async (paginaAtual, termo) => {
     let url = "/api/regioes?pagina=" + paginaAtual;
 
@@ -43,19 +41,16 @@ export default function Regioes() {
     carregar(1, "");
   }, []);
 
-  // ---- buscar por ID ou por nome ----
   const buscar = async (evento) => {
     evento.preventDefault();
     const termo = busca.trim();
 
-    // campo vazio: volta para a lista completa
     if (termo === "") {
       limparBusca();
       return;
     }
 
     try {
-      // só números => busca por ID
       if (/^\d+$/.test(termo)) {
         const resposta = await axios.get("/api/regioes/" + termo);
         setLista([resposta.data.item]);
@@ -64,7 +59,6 @@ export default function Regioes() {
         setPagina(1);
         setBuscaAplicada("");
       } else {
-        // com letras => busca por nome
         setBuscaAplicada(termo);
         await carregar(1, termo);
       }
@@ -77,14 +71,12 @@ export default function Regioes() {
     }
   };
 
-  // ---- limpar busca ----
   const limparBusca = () => {
     setBusca("");
     setBuscaAplicada("");
     carregar(1, "");
   };
 
-  // ---- cadastrar ----
   const cadastrar = async (evento) => {
     evento.preventDefault();
 
@@ -99,12 +91,10 @@ export default function Regioes() {
     }
   };
 
-  // ---- deletar ----
   const deletar = async (evento) => {
     evento.preventDefault();
 
     try {
-      // Antes de apagar, pergunta quantos itens existem dentro da região.
       const resposta = await axios.get("/api/regioes/" + idParaDeletar);
       const dependencias = resposta.data.dependencias;
 
@@ -128,7 +118,6 @@ export default function Regioes() {
             "Deseja realmente excluir?",
         );
 
-        // Cancelar interrompe a exclusão.
         if (!confirmar) {
           return;
         }
@@ -143,7 +132,6 @@ export default function Regioes() {
     }
   };
 
-  // ---- atualizar ----
   const atualizar = async (evento) => {
     evento.preventDefault();
 
@@ -171,7 +159,6 @@ export default function Regioes() {
       </section>
 
       <div className="grade">
-        {/* ---------- buscar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Buscar</h2>
@@ -208,7 +195,6 @@ export default function Regioes() {
           </p>
         </div>
 
-        {/* ---------- cadastrar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Cadastrar</h2>
@@ -244,7 +230,6 @@ export default function Regioes() {
           </form>
         </div>
 
-        {/* ---------- deletar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Deletar</h2>
@@ -268,7 +253,6 @@ export default function Regioes() {
           </form>
         </div>
 
-        {/* ---------- atualizar ---------- */}
         <div className="cartao">
           <div className="cabecalho-cartao">
             <h2>Atualizar</h2>
@@ -315,7 +299,6 @@ export default function Regioes() {
         </div>
       </div>
 
-      {/* ---------- lista ---------- */}
       <div className="cartao">
         <div className="cabecalho-cartao">
           <h2>Regiões cadastradas</h2>
