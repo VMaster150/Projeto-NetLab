@@ -9,21 +9,19 @@ export class ApiError extends Error {
 }
 
 async function requisitar(caminho, { metodo = "GET", corpo } = {}) {
-  const resposta = await fetch(BASE + caminho, {
+  const temCorpo = corpo !== undefined;
+
+  const resposta = await fetch(`${BASE}${caminho}`, {
     method: metodo,
     credentials: "same-origin",
-    headers:
-      corpo === undefined ? undefined : { "Content-Type": "application/json" },
-    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+    headers: temCorpo ? { "Content-Type": "application/json" } : undefined,
+    body: temCorpo ? JSON.stringify(corpo) : undefined,
   });
 
   const dados = await resposta.json().catch(() => null);
 
   if (!resposta.ok) {
-    throw new ApiError(
-      dados?.erro || `Erro ${resposta.status}.`,
-      resposta.status,
-    );
+    throw new ApiError(dados?.erro || `Erro ${resposta.status}.`, resposta.status);
   }
 
   return dados;
@@ -37,8 +35,7 @@ export const api = {
 };
 
 export const sessao = {
-  entrar: (usuario, senha) =>
-    requisitar("/login", { metodo: "POST", corpo: { usuario, senha } }),
-  sair: () => requisitar("/logout", { metodo: "POST" }),
-  atual: () => requisitar("/me"),
+  entrar: (usuario, senha) => api.post("/login", { usuario, senha }),
+  sair: () => api.post("/logout"),
+  atual: () => api.get("/me"),
 };
