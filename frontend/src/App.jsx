@@ -5,8 +5,10 @@ import RotaProtegida from "./components/RotaProtegida";
 import Dashboard from "./pages/Dashboard";
 import EquipamentoDetalhe from "./pages/EquipamentoDetalhe";
 import Equipamentos from "./pages/Equipamentos";
+import FabricanteDetalhe from "./pages/FabricanteDetalhe";
 import Fabricantes from "./pages/Fabricantes";
 import Login from "./pages/Login";
+import ModeloDetalhe from "./pages/ModeloDetalhe";
 import Modelos from "./pages/Modelos";
 import RegiaoDetalhe from "./pages/RegiaoDetalhe";
 import Regioes from "./pages/Regioes";
@@ -28,7 +30,9 @@ export default function App() {
             element={<EquipamentoDetalhe />}
           />
           <Route path="fabricantes" element={<Fabricantes />} />
+          <Route path="fabricantes/:id" element={<FabricanteDetalhe />} />
           <Route path="modelos" element={<Modelos />} />
+          <Route path="modelos/:id" element={<ModeloDetalhe />} />
 
           <Route element={<RotaProtegida somenteAdmin />}>
             <Route path="usuarios" element={<Usuarios />} />
