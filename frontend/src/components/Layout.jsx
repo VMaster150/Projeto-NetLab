@@ -33,6 +33,24 @@ export default function Layout() {
           >
             Regiões
           </NavLink>
+          <NavLink
+            to="/equipamentos"
+            className={({ isActive }) => (isActive ? "ativo" : undefined)}
+          >
+            Equipamentos
+          </NavLink>
+          <NavLink
+            to="/fabricantes"
+            className={({ isActive }) => (isActive ? "ativo" : undefined)}
+          >
+            Fabricantes
+          </NavLink>
+          <NavLink
+            to="/modelos"
+            className={({ isActive }) => (isActive ? "ativo" : undefined)}
+          >
+            Modelos
+          </NavLink>
 
           <span className="usuario-atual">{usuario?.nome}</span>
           <button type="button" className="sair" onClick={aoSair}>

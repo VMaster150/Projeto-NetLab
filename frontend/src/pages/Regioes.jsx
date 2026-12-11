@@ -5,8 +5,7 @@ export default function Regioes() {
   // ---- estados ----
   const [lista, setLista] = useState([]);
 
-  const [idBusca, setIdBusca] = useState("");
-  const [regiao, setRegiao] = useState(null);
+  const [busca, setBusca] = useState("");
 
   const [nome, setNome] = useState("");
   const [descricao, setDescricao] = useState("");
@@ -20,25 +19,46 @@ export default function Regioes() {
   // ---- buscar todos ----
   const buscarTodos = async () => {
     const resposta = await axios.get("/api/regioes");
-    setLista(resposta.data.itens); // atenção: .data.itens, não .data
+    setLista(resposta.data.itens);
   };
 
-  // roda uma vez quando a tela abre
   useEffect(() => {
     buscarTodos();
   }, []);
 
-  // ---- buscar por ID ----
-  const buscarPorId = async (evento) => {
+  // ---- buscar por ID ou por nome ----
+  const buscar = async (evento) => {
     evento.preventDefault();
+    const termo = busca.trim();
+
+    // campo vazio: volta para a lista completa
+    if (termo === "") {
+      buscarTodos();
+      return;
+    }
 
     try {
-      const resposta = await axios.get("/api/regioes/" + idBusca);
-      setRegiao(resposta.data.item);
-      setIdBusca("");
+      // só números => busca por ID
+      if (/^\d+$/.test(termo)) {
+        const resposta = await axios.get("/api/regioes/" + termo);
+        setLista([resposta.data.item]);
+      } else {
+        // com letras => busca por nome
+        const resposta = await axios.get(
+          "/api/regioes?busca=" + encodeURIComponent(termo),
+        );
+        setLista(resposta.data.itens);
+      }
     } catch (erro) {
-      alert(erro.response?.data?.erro || "Região não encontrada.");
+      alert(erro.response?.data?.erro || "Nada encontrado.");
+      setLista([]);
     }
+  };
+
+  // ---- limpar busca ----
+  const limparBusca = () => {
+    setBusca("");
+    buscarTodos();
   };
 
   // ---- cadastrar ----
@@ -50,7 +70,7 @@ export default function Regioes() {
       alert("Região cadastrada!");
       setNome("");
       setDescricao("");
-      buscarTodos();
+      limparBusca();
     } catch (erro) {
       alert(erro.response?.data?.erro || "Erro ao cadastrar.");
     }
@@ -64,14 +84,13 @@ export default function Regioes() {
       await axios.delete("/api/regioes/" + idParaDeletar);
       alert("Região deletada!");
       setIdParaDeletar("");
-      setRegiao(null);
-      buscarTodos();
+      limparBusca();
     } catch (erro) {
       alert(erro.response?.data?.erro || "Erro ao deletar.");
     }
   };
 
-  // ---- atualizar (PUT = registro completo) ----
+  // ---- atualizar ----
   const atualizar = async (evento) => {
     evento.preventDefault();
 
@@ -84,87 +103,197 @@ export default function Regioes() {
       setIdParaPut("");
       setNomeParaPut("");
       setDescricaoParaPut("");
-      buscarTodos();
+      limparBusca();
     } catch (erro) {
       alert(erro.response?.data?.erro || "Erro ao atualizar.");
     }
   };
 
   return (
-      <div>
-        <h1>Lista de Regiões</h1>
+    <>
+      <section className="titulo-pagina">
+        <span className="etiqueta">CADASTRO</span>
+        <h1>Regiões</h1>
+        <p>Locais e sub-regiões da infraestrutura.</p>
+      </section>
 
-        <ul>
-          {lista.map((item) => (
-              <li key={item.id}>
-                {item.id} — {item.nome}
-              </li>
-          ))}
-        </ul>
+      <div className="grade">
+        {/* ---------- buscar ---------- */}
+        <div className="cartao">
+          <div className="cabecalho-cartao">
+            <h2>Buscar</h2>
+          </div>
 
-        <h2>Buscar região por ID</h2>
-        <form onSubmit={buscarPorId}>
-          <input
-              type="number"
-              placeholder="Digite o ID"
-              value={idBusca}
-              onChange={(e) => setIdBusca(e.target.value)}
-          />
-          <button type="submit">Buscar</button>
-        </form>
+          <form className="formulario" onSubmit={buscar}>
+            <div className="campo">
+              <label htmlFor="busca">ID ou nome</label>
+              <input
+                id="busca"
+                type="text"
+                placeholder="Ex.: 7 ou teste"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+              />
+            </div>
 
-        <p>A região buscada se chama: {regiao ? regiao.nome : "—"}</p>
+            <div className="acoes">
+              <button type="submit" className="botao">
+                Buscar
+              </button>
+              <button
+                type="button"
+                className="botao-secundario"
+                onClick={limparBusca}
+              >
+                Limpar
+              </button>
+            </div>
+          </form>
 
-        <h2>Cadastrar região</h2>
-        <form onSubmit={cadastrar}>
-          <input
-              type="text"
-              placeholder="Digite o nome"
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
-          />
-          <input
-              type="text"
-              placeholder="Digite a descrição"
-              value={descricao}
-              onChange={(e) => setDescricao(e.target.value)}
-          />
-          <button type="submit">Cadastrar</button>
-        </form>
+          <p>
+            Resultados: <strong>{lista.length}</strong>
+          </p>
+        </div>
 
-        <h2>Deletar por ID</h2>
-        <form onSubmit={deletar}>
-          <input
-              type="number"
-              placeholder="Digite o ID que será deletado"
-              value={idParaDeletar}
-              onChange={(e) => setIdParaDeletar(e.target.value)}
-          />
-          <button type="submit">Deletar</button>
-        </form>
+        {/* ---------- cadastrar ---------- */}
+        <div className="cartao">
+          <div className="cabecalho-cartao">
+            <h2>Cadastrar</h2>
+          </div>
 
-        <h2>Atualizar região (completo)</h2>
-        <form onSubmit={atualizar}>
-          <input
-              type="number"
-              placeholder="Digite o ID"
-              value={idParaPut}
-              onChange={(e) => setIdParaPut(e.target.value)}
-          />
-          <input
-              type="text"
-              placeholder="Digite o nome novo"
-              value={nomeParaPut}
-              onChange={(e) => setNomeParaPut(e.target.value)}
-          />
-          <input
-              type="text"
-              placeholder="Digite a descrição nova"
-              value={descricaoParaPut}
-              onChange={(e) => setDescricaoParaPut(e.target.value)}
-          />
-          <button type="submit">Atualizar região</button>
-        </form>
+          <form className="formulario" onSubmit={cadastrar}>
+            <div className="campo">
+              <label htmlFor="nome">Nome *</label>
+              <input
+                id="nome"
+                type="text"
+                placeholder="Digite o nome"
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="campo">
+              <label htmlFor="descricao">Descrição</label>
+              <input
+                id="descricao"
+                type="text"
+                placeholder="Digite a descrição"
+                value={descricao}
+                onChange={(e) => setDescricao(e.target.value)}
+              />
+            </div>
+
+            <button type="submit" className="botao-principal">
+              Cadastrar
+            </button>
+          </form>
+        </div>
+
+        {/* ---------- deletar ---------- */}
+        <div className="cartao">
+          <div className="cabecalho-cartao">
+            <h2>Deletar</h2>
+          </div>
+
+          <form className="formulario" onSubmit={deletar}>
+            <div className="campo">
+              <label htmlFor="idParaDeletar">ID</label>
+              <input
+                id="idParaDeletar"
+                type="number"
+                placeholder="Digite o ID que será deletado"
+                value={idParaDeletar}
+                onChange={(e) => setIdParaDeletar(e.target.value)}
+              />
+            </div>
+
+            <button type="submit" className="botao-perigo">
+              Deletar
+            </button>
+          </form>
+        </div>
+
+        {/* ---------- atualizar ---------- */}
+        <div className="cartao">
+          <div className="cabecalho-cartao">
+            <h2>Atualizar</h2>
+          </div>
+
+          <form className="formulario" onSubmit={atualizar}>
+            <div className="campo">
+              <label htmlFor="idParaPut">ID</label>
+              <input
+                id="idParaPut"
+                type="number"
+                placeholder="Digite o ID"
+                value={idParaPut}
+                onChange={(e) => setIdParaPut(e.target.value)}
+              />
+            </div>
+
+            <div className="campo">
+              <label htmlFor="nomeParaPut">Novo nome</label>
+              <input
+                id="nomeParaPut"
+                type="text"
+                placeholder="Digite o nome novo"
+                value={nomeParaPut}
+                onChange={(e) => setNomeParaPut(e.target.value)}
+              />
+            </div>
+
+            <div className="campo">
+              <label htmlFor="descricaoParaPut">Nova descrição</label>
+              <input
+                id="descricaoParaPut"
+                type="text"
+                placeholder="Digite a descrição nova"
+                value={descricaoParaPut}
+                onChange={(e) => setDescricaoParaPut(e.target.value)}
+              />
+            </div>
+
+            <button type="submit" className="botao-principal">
+              Atualizar
+            </button>
+          </form>
+        </div>
       </div>
+
+      {/* ---------- lista ---------- */}
+      <div className="cartao">
+        <div className="cabecalho-cartao">
+          <h2>Regiões cadastradas</h2>
+          <span className="etiqueta">{lista.length}</span>
+        </div>
+
+        {lista.length === 0 ? (
+          <p className="lista-vazia">Nenhuma região encontrada.</p>
+        ) : (
+          <div className="tabela-responsiva">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nome</th>
+                  <th>Descrição</th>
+                </tr>
+              </thead>
+              <tbody>
+                {lista.map((item) => (
+                  <tr key={item.id}>
+                    <td>{item.id}</td>
+                    <td>{item.nome}</td>
+                    <td>{item.descricao || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </>
   );
 }

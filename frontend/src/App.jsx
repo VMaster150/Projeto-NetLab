@@ -3,7 +3,10 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import RotaProtegida from "./components/RotaProtegida";
 import Dashboard from "./pages/Dashboard";
+import Equipamentos from "./pages/Equipamentos";
+import Fabricantes from "./pages/Fabricantes";
 import Login from "./pages/Login";
+import Modelos from "./pages/Modelos";
 import Regioes from "./pages/Regioes";
 
 export default function App() {
@@ -15,6 +18,9 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />
           <Route path="regioes" element={<Regioes />} />
+          <Route path="equipamentos" element={<Equipamentos />} />
+          <Route path="fabricantes" element={<Fabricantes />} />
+          <Route path="modelos" element={<Modelos />} />
         </Route>
       </Route>
 
