@@ -54,6 +54,29 @@ def listar_interfaces_equipamento(id):
     })
 
 
+@bp_equipamentos.post("/equipamentos/<int:id>/interfaces")
+def criar_interface_equipamento(id):
+    dados = corpo_json()
+
+    interface = equipamento_service.criar_interface(
+        id,
+        dados.get("nome"),
+        dados.get("tipo"),
+    )
+
+    return jsonify({
+        "mensagem": "Interface cadastrada com sucesso.",
+        "item": interface.to_dict(),
+    }), 201
+
+
+@bp_equipamentos.delete("/equipamentos/<int:id>/interfaces/<int:interface_id>")
+def excluir_interface_equipamento(id, interface_id):
+    equipamento_service.excluir_interface(id, interface_id)
+
+    return jsonify({"mensagem": "Interface excluída com sucesso."})
+
+
 @bp_equipamentos.post("/equipamentos")
 def criar_equipamento():
     dados = corpo_json()

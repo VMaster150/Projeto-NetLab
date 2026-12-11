@@ -42,5 +42,35 @@ class Conexao(db.Model):
         foreign_keys=[interface_destino_id]
     )
 
+    def to_dict(self):
+        origem = self.interface_origem
+        destino = self.interface_destino
+
+        return {
+            "id": self.id,
+            "tipo_cabo": self.tipo_cabo,
+            "descricao": self.descricao,
+            "interface_origem_id": self.interface_origem_id,
+            "interface_origem_nome": origem.nome if origem else None,
+            "equipamento_origem_id": (
+                origem.equipamento_id if origem else None
+            ),
+            "equipamento_origem_nome": (
+                origem.equipamento.nome
+                if origem and origem.equipamento
+                else None
+            ),
+            "interface_destino_id": self.interface_destino_id,
+            "interface_destino_nome": destino.nome if destino else None,
+            "equipamento_destino_id": (
+                destino.equipamento_id if destino else None
+            ),
+            "equipamento_destino_nome": (
+                destino.equipamento.nome
+                if destino and destino.equipamento
+                else None
+            ),
+        }
+
     def __repr__(self):
         return f"<Conexao {self.id}>"

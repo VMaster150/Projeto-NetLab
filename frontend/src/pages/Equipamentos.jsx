@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 export default function Equipamentos() {
+  const navegar = useNavigate();
+
   // ---- estados ----
   const [lista, setLista] = useState([]);
 
@@ -374,7 +377,14 @@ export default function Equipamentos() {
               </thead>
               <tbody>
                 {lista.map((item) => (
-                  <tr key={item.id}>
+                  <tr
+                    key={item.id}
+                    className="linha-clicavel"
+                    title="Clique para abrir os detalhes"
+                    onClick={() =>
+                      navegar("/equipamentos/" + item.id)
+                    }
+                  >
                     <td>{item.id}</td>
                     <td>{item.nome}</td>
                     <td>{item.tipo}</td>

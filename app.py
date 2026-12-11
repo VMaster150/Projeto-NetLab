@@ -6,6 +6,7 @@ from models.usuarios import Usuario
 from services.erros import ErroDeNegocio
 
 from rotas.conexoes import bp_conexoes
+from rotas.conexoes_api import bp_conexoes_api
 from rotas.regioes import bp_regioes
 from rotas.equipamentos import bp_equipamentos
 from rotas.fabricantes import bp_fabricantes
@@ -68,6 +69,7 @@ app.register_blueprint(bp_equipamentos)
 app.register_blueprint(bp_fabricantes)
 app.register_blueprint(bp_modelos)
 app.register_blueprint(bp_conexoes)
+app.register_blueprint(bp_conexoes_api)
 app.register_blueprint(bp_sistema)
 app.register_blueprint(bp_login)
 app.register_blueprint(bp_usuarios)

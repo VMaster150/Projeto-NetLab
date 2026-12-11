@@ -70,3 +70,13 @@ button:disabled:hover {
     color: var(--texto-medio);
     box-shadow: none;
 }
+
+/* Linhas de tabela que abrem a tela de detalhes */
+.linha-clicavel {
+    cursor: pointer;
+}
+
+/* Espaçamento entre blocos de uma tela de detalhe */
+.espaco-topo {
+    margin-top: 16px;
+}

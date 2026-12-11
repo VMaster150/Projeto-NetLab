@@ -38,6 +38,12 @@ def detalhar_regiao(id):
     return jsonify({
         "item": regiao.to_dict(),
         "dependencias": regiao_service.dependencias(id),
+        "subregioes": [
+            filho.to_dict()
+            for filho in sorted(
+                regiao.subregioes, key=lambda item: item.nome
+            )
+        ],
     })
 
 

@@ -5,7 +5,7 @@ from models.fabricante import Fabricante
 from models.interface_equipamento import InterfaceEquipamento
 from models.modelo_equipamento import ModeloEquipamento
 from models.regiao import Regiao
-from services.erros import NaoEncontradoError, ValidacaoError
+from services.erros import ConflitoError, NaoEncontradoError, ValidacaoError
 
 
 def listar(
@@ -57,6 +57,87 @@ def listar_interfaces(equipamento_id):
         .order_by(InterfaceEquipamento.nome)
         .all()
     )
+
+
+def criar_interface(equipamento_id, nome, tipo):
+    equipamento = buscar(equipamento_id)
+
+    nome = (nome or "").strip()
+    tipo = (tipo or "").strip()
+
+    if not nome or not tipo:
+        raise ValidacaoError(
+            "Nome e tipo da interface são obrigatórios."
+        )
+
+    if len(nome) > 100:
+        raise ValidacaoError(
+            "O nome da interface deve ter no máximo 100 caracteres."
+        )
+
+    if len(tipo) > 100:
+        raise ValidacaoError(
+            "O tipo da interface deve ter no máximo 100 caracteres."
+        )
+
+    existente = InterfaceEquipamento.query.filter(
+        InterfaceEquipamento.equipamento_id == equipamento.id,
+        db.func.lower(InterfaceEquipamento.nome) == nome.lower(),
+    ).first()
+
+    if existente is not None:
+        raise ConflitoError(
+            "Já existe uma interface com esse nome neste equipamento."
+        )
+
+    interface = InterfaceEquipamento(
+        equipamento_id=equipamento.id,
+        nome=nome,
+        tipo=tipo,
+        habilitada=True,
+    )
+
+    try:
+        db.session.add(interface)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+
+    return interface
+
+
+def excluir_interface(equipamento_id, interface_id):
+    equipamento = buscar(equipamento_id)
+
+    interface = InterfaceEquipamento.query.filter_by(
+        id=interface_id,
+        equipamento_id=equipamento.id,
+    ).first()
+
+    if interface is None:
+        raise NaoEncontradoError("Interface não encontrada.")
+
+    conexao = Conexao.query.filter(
+        db.or_(
+            Conexao.interface_origem_id == interface.id,
+            Conexao.interface_destino_id == interface.id,
+        )
+    ).first()
+
+    if conexao is not None:
+        raise ConflitoError(
+            "Desconecte o cabo antes de excluir a interface."
+        )
+
+    try:
+        db.session.delete(interface)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+
+    return interface
 
 
 def _id_ou_none(valor, campo):
