@@ -1,0 +1,54 @@
+/* =========================================================
+   NETLAB — AJUSTES MÍNIMOS DO REACT
+   Complementa o style.css herdado do Flask.
+   ========================================================= */
+
+#root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.tela-login {
+    min-height: 100vh;
+}
+
+.carregando {
+    margin: 40px auto;
+    color: var(--texto-suave);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+}
+
+.navegacao .usuario-atual {
+    padding: 8px 11px;
+    color: var(--texto-suave);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.navegacao button.sair {
+    padding: 8px 11px;
+
+    border: 1px solid transparent;
+    border-radius: 3px;
+
+    background: none;
+    color: var(--texto-fraco);
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+
+    cursor: pointer;
+}
+
+.navegacao button.sair:hover {
+    color: var(--vermelho);
+    background: var(--vermelho-fundo);
+    border-color: rgba(251, 113, 133, 0.28);
+}
