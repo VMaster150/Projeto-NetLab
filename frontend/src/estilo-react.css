@@ -52,3 +52,21 @@
     background: var(--vermelho-fundo);
     border-color: rgba(251, 113, 133, 0.28);
 }
+
+/* Barra de paginação das listas */
+.acoes.paginacao {
+    justify-content: space-between;
+    margin-top: 16px;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+button:disabled:hover {
+    background: var(--painel-secundario);
+    border-color: var(--borda-forte);
+    color: var(--texto-medio);
+    box-shadow: none;
+}

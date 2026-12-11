@@ -2,7 +2,7 @@ import { Navigate, Outlet } from "react-router-dom";
 
 import { useAuth } from "../auth/AuthContext";
 
-export default function RotaProtegida() {
+export default function RotaProtegida({ somenteAdmin = false }) {
   const { usuario, carregando } = useAuth();
 
   if (carregando) {
@@ -11,6 +11,10 @@ export default function RotaProtegida() {
 
   if (!usuario) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (somenteAdmin && usuario.papel !== "admin") {
+    return <Navigate to="/" replace />;
   }
 
   return <Outlet />;

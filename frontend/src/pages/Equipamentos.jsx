@@ -5,7 +5,12 @@ export default function Equipamentos() {
   // ---- estados ----
   const [lista, setLista] = useState([]);
 
+  const [pagina, setPagina] = useState(1);
+  const [paginas, setPaginas] = useState(1);
+  const [total, setTotal] = useState(0);
+
   const [busca, setBusca] = useState("");
+  const [buscaAplicada, setBuscaAplicada] = useState("");
 
   const [nome, setNome] = useState("");
   const [tipo, setTipo] = useState("");
@@ -20,14 +25,23 @@ export default function Equipamentos() {
   const [tipoPut, setTipoPut] = useState("");
   const [regiaoIdPut, setRegiaoIdPut] = useState("");
 
-  // ---- buscar todos ----
-  const buscarTodos = async () => {
-    const resposta = await axios.get("/api/equipamentos?por_pagina=100");
+  // ---- carregar uma página ----
+  const carregar = async (paginaAtual, termo) => {
+    let url = "/api/equipamentos?pagina=" + paginaAtual;
+
+    if (termo !== "") {
+      url += "&busca=" + encodeURIComponent(termo);
+    }
+
+    const resposta = await axios.get(url);
     setLista(resposta.data.itens);
+    setPaginas(Math.max(resposta.data.paginacao.paginas, 1));
+    setTotal(resposta.data.paginacao.total);
+    setPagina(paginaAtual);
   };
 
   useEffect(() => {
-    buscarTodos();
+    carregar(1, "");
   }, []);
 
   // ---- buscar por ID ou por nome ----
@@ -36,7 +50,7 @@ export default function Equipamentos() {
     const termo = busca.trim();
 
     if (termo === "") {
-      buscarTodos();
+      limparBusca();
       return;
     }
 
@@ -45,25 +59,29 @@ export default function Equipamentos() {
       if (/^\d+$/.test(termo)) {
         const resposta = await axios.get("/api/equipamentos/" + termo);
         setLista([resposta.data.item]);
+        setPaginas(1);
+        setTotal(1);
+        setPagina(1);
+        setBuscaAplicada("");
       } else {
         // com letras => busca por nome
-        const resposta = await axios.get(
-          "/api/equipamentos?busca=" +
-            encodeURIComponent(termo) +
-            "&por_pagina=100",
-        );
-        setLista(resposta.data.itens);
+        setBuscaAplicada(termo);
+        await carregar(1, termo);
       }
     } catch (erro) {
       alert(erro.response?.data?.erro || "Nada encontrado.");
       setLista([]);
+      setPaginas(1);
+      setTotal(0);
+      setPagina(1);
     }
   };
 
   // ---- limpar busca ----
   const limparBusca = () => {
     setBusca("");
-    buscarTodos();
+    setBuscaAplicada("");
+    carregar(1, "");
   };
 
   // ---- cadastrar ----
@@ -175,7 +193,7 @@ export default function Equipamentos() {
           </form>
 
           <p>
-            Resultados: <strong>{lista.length}</strong>
+            Resultados: <strong>{total}</strong>
           </p>
         </div>
 
@@ -336,7 +354,7 @@ export default function Equipamentos() {
       <div className="cartao">
         <div className="cabecalho-cartao">
           <h2>Equipamentos cadastrados</h2>
-          <span className="etiqueta">{lista.length}</span>
+          <span className="etiqueta">{total}</span>
         </div>
 
         {lista.length === 0 ? (
@@ -369,6 +387,30 @@ export default function Equipamentos() {
             </table>
           </div>
         )}
+
+        <div className="acoes paginacao">
+          <button
+            type="button"
+            className="botao-secundario"
+            onClick={() => carregar(pagina - 1, buscaAplicada)}
+            disabled={pagina <= 1}
+          >
+            Anterior
+          </button>
+
+          <span className="etiqueta">
+            Página {pagina} de {paginas}
+          </span>
+
+          <button
+            type="button"
+            className="botao-secundario"
+            onClick={() => carregar(pagina + 1, buscaAplicada)}
+            disabled={pagina >= paginas}
+          >
+            Próxima
+          </button>
+        </div>
       </div>
     </>
   );

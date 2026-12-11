@@ -51,6 +51,14 @@ export default function Layout() {
           >
             Modelos
           </NavLink>
+          {usuario?.papel === "admin" && (
+            <NavLink
+              to="/usuarios"
+              className={({ isActive }) => (isActive ? "ativo" : undefined)}
+            >
+              Usuários
+            </NavLink>
+          )}
 
           <span className="usuario-atual">{usuario?.nome}</span>
           <button type="button" className="sair" onClick={aoSair}>

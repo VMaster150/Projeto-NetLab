@@ -5,7 +5,12 @@ export default function Regioes() {
   // ---- estados ----
   const [lista, setLista] = useState([]);
 
+  const [pagina, setPagina] = useState(1);
+  const [paginas, setPaginas] = useState(1);
+  const [total, setTotal] = useState(0);
+
   const [busca, setBusca] = useState("");
+  const [buscaAplicada, setBuscaAplicada] = useState("");
 
   const [nome, setNome] = useState("");
   const [descricao, setDescricao] = useState("");
@@ -16,14 +21,23 @@ export default function Regioes() {
   const [nomeParaPut, setNomeParaPut] = useState("");
   const [descricaoParaPut, setDescricaoParaPut] = useState("");
 
-  // ---- buscar todos ----
-  const buscarTodos = async () => {
-    const resposta = await axios.get("/api/regioes");
+  // ---- carregar uma página ----
+  const carregar = async (paginaAtual, termo) => {
+    let url = "/api/regioes?pagina=" + paginaAtual;
+
+    if (termo !== "") {
+      url += "&busca=" + encodeURIComponent(termo);
+    }
+
+    const resposta = await axios.get(url);
     setLista(resposta.data.itens);
+    setPaginas(Math.max(resposta.data.paginacao.paginas, 1));
+    setTotal(resposta.data.paginacao.total);
+    setPagina(paginaAtual);
   };
 
   useEffect(() => {
-    buscarTodos();
+    carregar(1, "");
   }, []);
 
   // ---- buscar por ID ou por nome ----
@@ -33,7 +47,7 @@ export default function Regioes() {
 
     // campo vazio: volta para a lista completa
     if (termo === "") {
-      buscarTodos();
+      limparBusca();
       return;
     }
 
@@ -42,23 +56,29 @@ export default function Regioes() {
       if (/^\d+$/.test(termo)) {
         const resposta = await axios.get("/api/regioes/" + termo);
         setLista([resposta.data.item]);
+        setPaginas(1);
+        setTotal(1);
+        setPagina(1);
+        setBuscaAplicada("");
       } else {
         // com letras => busca por nome
-        const resposta = await axios.get(
-          "/api/regioes?busca=" + encodeURIComponent(termo),
-        );
-        setLista(resposta.data.itens);
+        setBuscaAplicada(termo);
+        await carregar(1, termo);
       }
     } catch (erro) {
       alert(erro.response?.data?.erro || "Nada encontrado.");
       setLista([]);
+      setPaginas(1);
+      setTotal(0);
+      setPagina(1);
     }
   };
 
   // ---- limpar busca ----
   const limparBusca = () => {
     setBusca("");
-    buscarTodos();
+    setBuscaAplicada("");
+    carregar(1, "");
   };
 
   // ---- cadastrar ----
@@ -151,7 +171,7 @@ export default function Regioes() {
           </form>
 
           <p>
-            Resultados: <strong>{lista.length}</strong>
+            Resultados: <strong>{total}</strong>
           </p>
         </div>
 
@@ -266,7 +286,7 @@ export default function Regioes() {
       <div className="cartao">
         <div className="cabecalho-cartao">
           <h2>Regiões cadastradas</h2>
-          <span className="etiqueta">{lista.length}</span>
+          <span className="etiqueta">{total}</span>
         </div>
 
         {lista.length === 0 ? (
@@ -293,6 +313,30 @@ export default function Regioes() {
             </table>
           </div>
         )}
+
+        <div className="acoes paginacao">
+          <button
+            type="button"
+            className="botao-secundario"
+            onClick={() => carregar(pagina - 1, buscaAplicada)}
+            disabled={pagina <= 1}
+          >
+            Anterior
+          </button>
+
+          <span className="etiqueta">
+            Página {pagina} de {paginas}
+          </span>
+
+          <button
+            type="button"
+            className="botao-secundario"
+            onClick={() => carregar(pagina + 1, buscaAplicada)}
+            disabled={pagina >= paginas}
+          >
+            Próxima
+          </button>
+        </div>
       </div>
     </>
   );

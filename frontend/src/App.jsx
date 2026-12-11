@@ -8,6 +8,7 @@ import Fabricantes from "./pages/Fabricantes";
 import Login from "./pages/Login";
 import Modelos from "./pages/Modelos";
 import Regioes from "./pages/Regioes";
+import Usuarios from "./pages/Usuarios";
 
 export default function App() {
   return (
@@ -21,6 +22,10 @@ export default function App() {
           <Route path="equipamentos" element={<Equipamentos />} />
           <Route path="fabricantes" element={<Fabricantes />} />
           <Route path="modelos" element={<Modelos />} />
+
+          <Route element={<RotaProtegida somenteAdmin />}>
+            <Route path="usuarios" element={<Usuarios />} />
+          </Route>
         </Route>
       </Route>
 
