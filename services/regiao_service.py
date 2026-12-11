@@ -1,5 +1,9 @@
+from sqlalchemy import delete, or_, select
+
 from config import db
+from models.conexao import Conexao
 from models.equipamento import Equipamento
+from models.interface_equipamento import InterfaceEquipamento
 from models.regiao import Regiao
 from services.erros import ConflitoError, NaoEncontradoError, ValidacaoError
 
@@ -95,21 +99,80 @@ def atualizar(regiao_id, nome, descricao=None, regiao_pai_id=None):
     return regiao
 
 
+def _niveis_da_arvore(regiao_id):
+    """IDs da região separados por nível: [[pai], [filhos], [netos], ...]."""
+    niveis = [[regiao_id]]
+
+    while True:
+        filhos = [
+            filho.id
+            for filho in Regiao.query.filter(
+                Regiao.regiao_pai_id.in_(niveis[-1])
+            ).all()
+        ]
+
+        if not filhos:
+            return niveis
+
+        niveis.append(filhos)
+
+
+def _ids_da_arvore(regiao_id):
+    return [id for nivel in _niveis_da_arvore(regiao_id) for id in nivel]
+
+
+def dependencias(regiao_id):
+    """Quantos itens serão apagados junto com a região."""
+    buscar(regiao_id)
+    ids = _ids_da_arvore(regiao_id)
+
+    return {
+        "subregioes": len(ids) - 1,
+        "equipamentos": Equipamento.query.filter(
+            Equipamento.regiao_id.in_(ids)
+        ).count(),
+    }
+
+
 def excluir(regiao_id):
-    regiao = buscar(regiao_id)
+    buscar(regiao_id)
+    niveis = _niveis_da_arvore(regiao_id)
+    ids = [id for nivel in niveis for id in nivel]
 
-    if regiao.subregioes:
-        raise ConflitoError(
-            "Não é possível excluir: esta região possui sub-regiões."
-        )
-
-    if Equipamento.query.filter_by(regiao_id=regiao.id).first():
-        raise ConflitoError(
-            "Não é possível excluir: existem equipamentos nesta região."
-        )
+    equipamentos = select(Equipamento.id).where(
+        Equipamento.regiao_id.in_(ids)
+    )
+    interfaces = select(InterfaceEquipamento.id).where(
+        InterfaceEquipamento.equipamento_id.in_(equipamentos)
+    )
 
     try:
-        db.session.delete(regiao)
+        # 1. Conexões (inclusive as que ligam esta região a equipamentos de fora).
+        db.session.execute(
+            delete(Conexao).where(
+                or_(
+                    Conexao.interface_origem_id.in_(interfaces),
+                    Conexao.interface_destino_id.in_(interfaces),
+                )
+            )
+        )
+
+        # 2. Interfaces e equipamentos (de todos os níveis).
+        db.session.execute(
+            delete(InterfaceEquipamento).where(
+                InterfaceEquipamento.equipamento_id.in_(equipamentos)
+            )
+        )
+        db.session.execute(
+            delete(Equipamento).where(Equipamento.regiao_id.in_(ids))
+        )
+
+        # 3. Regiões das folhas para a raiz (respeita a FK regiao_pai_id).
+        for nivel in reversed(niveis):
+            db.session.execute(
+                delete(Regiao).where(Regiao.id.in_(nivel))
+            )
+
         db.session.commit()
     except Exception:
         db.session.rollback()

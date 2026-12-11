@@ -35,7 +35,10 @@ def listar_regioes():
 def detalhar_regiao(id):
     regiao = regiao_service.buscar(id)
 
-    return jsonify({"item": regiao.to_dict()})
+    return jsonify({
+        "item": regiao.to_dict(),
+        "dependencias": regiao_service.dependencias(id),
+    })
 
 
 @bp_regioes.post("/regioes")

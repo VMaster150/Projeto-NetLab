@@ -101,6 +101,36 @@ export default function Regioes() {
     evento.preventDefault();
 
     try {
+      // Antes de apagar, pergunta quantos itens existem dentro da região.
+      const resposta = await axios.get("/api/regioes/" + idParaDeletar);
+      const dependencias = resposta.data.dependencias;
+
+      if (dependencias.subregioes > 0 || dependencias.equipamentos > 0) {
+        const partes = [];
+
+        if (dependencias.subregioes > 0) {
+          partes.push(dependencias.subregioes + " sub-região(ões)");
+        }
+
+        if (dependencias.equipamentos > 0) {
+          partes.push(dependencias.equipamentos + " equipamento(s)");
+        }
+
+        const confirmar = window.confirm(
+          "Atenção: esta região contém " +
+            partes.join(" e ") +
+            ".\n\n" +
+            "Se você continuar, TUDO que estiver dentro dela será excluído: " +
+            "sub-regiões, equipamentos, interfaces e conexões.\n\n" +
+            "Deseja realmente excluir?",
+        );
+
+        // Cancelar interrompe a exclusão.
+        if (!confirmar) {
+          return;
+        }
+      }
+
       await axios.delete("/api/regioes/" + idParaDeletar);
       alert("Região deletada!");
       setIdParaDeletar("");
